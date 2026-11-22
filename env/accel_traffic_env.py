@@ -607,7 +607,9 @@ class AccelTrafficEnv(VecEnv):
                 continue
             car_idx = obs_idx + 1
             ego_pos, ego_vel = perceived_states[car_idx]
-            ego_accel = car.acceleration
+            # Low-pass filter Feature 0 (ego_accel) using 2-step EWMA to eliminate 5 Hz discrete Nyquist limit-cycles
+            prev_a = getattr(car, '_prev_acc', car.acceleration)
+            ego_accel = float(0.50 * car.acceleration + 0.50 * prev_a)
 
             cars_same_road = [c for c in cars if c.current_road == car.current_road and c != car and not getattr(c, 'has_exited', False)]
             
@@ -668,12 +670,12 @@ class AccelTrafficEnv(VecEnv):
             back_gap_err = float(np.clip(back_gap - desired_back_gap, -15.0, 15.0))
 
             # Velocity-Gated Rear Bilateral Decoupling:
-            # If the rear follower is traveling at matching speed or falling back (back_rel_vel <= 0.1 m/s),
-            # smoothly attenuate negative rear gap error so calm followers do not trigger push-pull limit cycles.
-            # Active evasion is preserved when follower is closing fast (back_rel_vel > 0.4 m/s) or critically close (< 4.0 m).
-            if back_gap_err < 0.0 and back_car and not is_rear_decoupled:
-                w_vel = 1.0 / (1.0 + np.exp(-(back_rel_vel - 0.4) / 0.15))
-                w_dist = 1.0 / (1.0 + np.exp((back_gap_raw - 4.0) / 0.5))
+            # If the rear follower is traveling at matching speed or falling back (back_rel_vel <= 0.2 m/s),
+            # smoothly attenuate rear signals so calm/receding followers do not inject push-pull chatter.
+            # Active evasion is preserved strictly when follower is closing fast (back_rel_vel > 0.4 m/s) or critically close (< 5.0 m).
+            if back_car and not is_rear_decoupled:
+                w_vel = 1.0 / (1.0 + np.exp(-(back_rel_vel - 0.40) / 0.15))
+                w_dist = 1.0 / (1.0 + np.exp((back_gap_raw - 5.0) / 0.50))
                 w_rear = min(1.0, max(w_vel, w_dist))
                 back_gap_err = float(w_rear * back_gap_err)
                 back_rel_vel = float(w_rear * back_rel_vel)
@@ -979,22 +981,25 @@ class AccelTrafficEnv(VecEnv):
                     desired_back_gap = min_dis + back_car.velocity * reaction_time
                     e_b = (back_gap_raw - desired_back_gap) / max(desired_back_gap, 1.0)
                     
-                    # 1. Rear tailgating buffer: if rear car is dangerously close or closing fast
+                    # 1. Rear tailgating buffer: smooth continuous sigmoid threat weighting (eliminates Scenario 8 rear hits)
                     v_closing_rear = back_car.velocity - car.velocity
-                    is_dangerous_tailgater = (v_closing_rear > 0.8 and e_b < -0.25) or (e_b < -0.40)
-                    if is_dangerous_tailgater:
-                        r_bcc_tailgate = -2.5 * min(abs(min(e_b, 0.0) + 0.25) if e_b < -0.25 else (v_closing_rear / 2.0), 3.0)
-                        # Directional Evasion: When tailgated and front road is clear, strictly penalize braking!
-                        if car.acceleration < 0.1 and front_gap > effective_desired_gap:
-                            r_bcc_tailgate -= 8.0 * (1.0 + abs(car.acceleration))
+                    threat_vel = 1.0 / (1.0 + np.exp(-(v_closing_rear - 0.35) / 0.15)) if v_closing_rear > 0.1 else 0.0
+                    threat_dist = 1.0 / (1.0 + np.exp((e_b + 0.20) / 0.10)) if e_b < -0.10 else 0.0
+                    tailgate_threat = min(1.0, max(threat_vel, threat_dist))
+                    is_dangerous_tailgater = tailgate_threat > 0.40
+                    if tailgate_threat > 0.05:
+                        r_bcc_tailgate = -2.5 * tailgate_threat * min(abs(min(e_b, 0.0)) + max(0.0, v_closing_rear / 2.0), 3.0)
+                        # Directional Evasion: When tailgated and front road is clear, penalize unnecessary braking
+                        if car.acceleration < 0.0 and front_gap > effective_desired_gap:
+                            r_bcc_tailgate -= 6.0 * tailgate_threat * (1.0 + abs(car.acceleration))
                         
-                        # Active Forward Evasion into open buffer:
-                        if front_gap > 1.25 * effective_desired_gap:
-                            target_relief_a = min(2.5, max(1.0, v_closing_rear * 0.8))
+                        # Active Forward Evasion into open forward buffer:
+                        if front_gap > 1.20 * effective_desired_gap:
+                            target_relief_a = min(2.2, max(0.8, v_closing_rear * 0.7))
                             if car.acceleration >= target_relief_a - 0.4:
-                                r_bcc_tailgate += 4.0 * np.exp(- ((car.acceleration - target_relief_a) / 0.6) ** 2)
+                                r_bcc_tailgate += 4.0 * tailgate_threat * np.exp(- ((car.acceleration - target_relief_a) / 0.6) ** 2)
                             else:
-                                r_bcc_tailgate -= 5.0 * min((target_relief_a - car.acceleration) / 1.0, 3.5)
+                                r_bcc_tailgate -= 4.0 * tailgate_threat * min((target_relief_a - car.acceleration) / 1.0, 3.0)
                         
                     # 2. Bilateral wave attenuation & consensus:
                     # Active ONLY when BOTH vehicles are moving at speed AND coupled within normal headway!
@@ -1008,13 +1013,13 @@ class AccelTrafficEnv(VecEnv):
                         
             # === 7. SMOOTHNESS, ACTION-RATE & ZERO-ACCELERATION EQUILIBRIUM BIAS ===
             delta_a = car.acceleration - self.prev_accel[car_idx]
-            r_jerk = -3.0 * ((delta_a / 1.0) ** 2)
+            r_jerk = -1.0 * ((delta_a / 1.0) ** 2)
             act_delta = self.action_deltas[obs_idx] if obs_idx < len(self.action_deltas) else 0.0
-            r_act_delta = -4.0 * ((act_delta / 0.8) ** 2)
+            r_act_delta = -1.2 * ((act_delta / 0.8) ** 2)
             
             # Anti-hunting sign-flip penalty (suppresses rapid acceleration/braking chatter across zero)
             sign_flip = (car.acceleration * self.prev_accel[car_idx] < -0.01) and (abs(car.acceleration) > 0.08 or abs(self.prev_accel[car_idx]) > 0.08)
-            r_flip = -6.0 if sign_flip else 0.0
+            r_flip = -1.5 if sign_flip else 0.0
             
             # Gating: when responding to traffic disturbances (emergency, closing approach, headway deficit, or rear tailgating),
             # comfort penalties are heavily discounted to prevent stifling safety responses
@@ -1049,8 +1054,8 @@ class AccelTrafficEnv(VecEnv):
                 p_pos = max(0.0, car.acceleration * car.velocity)
                 p_rated = max_a * max(v_des, 10.0)
                 p_norm = p_pos / p_rated
-                # Linear and moderate quadratic traction power penalty (preserves positive headway gradient):
-                r_energy = -0.25 * p_norm - 0.15 * (p_norm ** 2)
+                # TD3_50/56 quadratic traction power penalty (flattens loss landscape, enforces gliding):
+                r_energy = -0.35 * p_norm - 0.25 * (p_norm ** 2)
 
                 # Non-emergency positive acceleration cap (suppress unnecessary high-acceleration surges)
                 if not (is_launching or is_catching_up or is_tailgated_evasion) and car.acceleration > 1.3:

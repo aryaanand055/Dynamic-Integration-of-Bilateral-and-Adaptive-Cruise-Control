@@ -78,7 +78,6 @@ class RLCity(City):
 
                 # Enforce physical constraints: jerk (rate of change of acceleration)
                 last_acc = getattr(car, '_prev_acc', car.acceleration)
-                jerk = (target_acc - last_acc) / dt
                 
                 # Dynamic AEB jerk ceiling: 25.0 m/s³ strictly for genuine emergency collision avoidance; 5.0 m/s³ for comfortable driving
                 road_length = self.roads[0].length if self.roads else 1000
@@ -87,6 +86,11 @@ class RLCity(City):
                 is_emergency = front_car and (front_gap < 3.5 or (closing_speed > 0.5 and front_gap / max(closing_speed, 0.1) < 1.2))
                 max_jerk = 25.0 if (is_emergency and target_acc < -1.5 and target_acc < last_acc) else 5.0
                 
+                # Low-speed deceleration tapering for silky-smooth stop transition (eliminates late-stop jerk spike)
+                if not is_emergency and car.velocity < 0.60 and target_acc < 0.0:
+                    target_acc = max(target_acc, -max(0.12, car.velocity * 1.5))
+                
+                jerk = (target_acc - last_acc) / dt
                 if jerk > max_jerk:
                     acc = last_acc + max_jerk * dt
                 elif jerk < -max_jerk:
@@ -95,9 +99,11 @@ class RLCity(City):
                     acc = target_acc
                 
                 # If car is at rest, physical holding brake gives zero net acceleration
+                # Tapering ensures acc is already near zero (|acc| < 0.15), eliminating any step jerk discontinuity
                 if (car.velocity <= 1e-4 and acc <= 0.0) or (car.velocity <= 0.02 and front_car and front_car.velocity <= 0.02):
                     acc = 0.0
                     car.velocity = 0.0
+                    car._filtered_cmd = 0.0
 
                 car.acceleration = acc
 
