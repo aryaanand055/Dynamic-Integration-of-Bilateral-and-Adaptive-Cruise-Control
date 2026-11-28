@@ -30,24 +30,38 @@ class TestSensorDelayAndHighwayScenario(unittest.TestCase):
         self.assertEqual(current, perceived)
 
     def test_sensor_delay_propagation(self):
-        """Sensor delay of 0.2s (2 steps at dt=0.1s) must accurately lag behind ground truth."""
+        """Sensor delay of 0.2s (2 steps at dt=0.1s) must accurately lag by 2 steps behind post-step truth."""
         dt = 0.1
         city = City()
         city.init(*self.init_args, dt=dt, model='ACC', sensor_delay=0.2, sensor_noise=0.0)
 
-        # Run 5 steps to populate the delay buffer
-        history = []
+        # Record post-step truth history: history[-1] is current truth after step 5
+        history = [[(c.pos, c.velocity) for c in city.cars]]
         for _ in range(5):
-            history.append([(c.pos, c.velocity) for c in city.cars])
             city.run(dt)
+            history.append([(c.pos, c.velocity) for c in city.cars])
 
-        # At this point, delay buffer should serve state from ~2 steps ago
         perceived = city.get_perceived_car_states()
-        # Perceived should match the 2-step delayed state from history
-        expected_delayed = history[-3]  # 2 steps back from current
+        expected_delayed = history[-3]  # Exact 2-step lag behind current state history[-1]
         for (p_act, v_act), (p_exp, v_exp) in zip(perceived, expected_delayed):
             self.assertAlmostEqual(p_act, p_exp, places=4)
             self.assertAlmostEqual(v_act, v_exp, places=4)
+
+    def test_sensor_noise_cached_within_step(self):
+        """Repeated calls to get_perceived_car_states within the same step return consistent noisy readings."""
+        city = City()
+        city.init(*self.init_args, dt=0.1, model='ACC', sensor_delay=0.0, sensor_noise=0.5)
+        p1 = city.get_perceived_car_states()
+        p2 = city.get_perceived_car_states()
+        self.assertEqual(p1, p2)
+
+    def test_ring_gap_negative_overlap(self):
+        """Signed ring_gap must return negative overlap rather than ~999m wrap-around."""
+        self.assertAlmostEqual(City.ring_gap(503.5, 500.0, 4.0, 1000.0), -0.5, places=6)
+        self.assertAlmostEqual(City.ring_gap(2.5, 999.0, 4.0, 1000.0), -0.5, places=6)
+        self.assertAlmostEqual(City.ring_gap(522.0, 500.0, 4.0, 1000.0), 18.0, places=6)
+        # 3-car stopped platoon wrap gap (~19.75 m total span -> 980.25 m center gap) must not wrap to -23.75 m
+        self.assertAlmostEqual(City.ring_gap(900.0, 919.75, 4.0, 1000.0), 976.25, places=6)
 
     def test_sensor_noise_variation(self):
         """Sensor noise > 0 should perturb perceived readings while remaining finite."""

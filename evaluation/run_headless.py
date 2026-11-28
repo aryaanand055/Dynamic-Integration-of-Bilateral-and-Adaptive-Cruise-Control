@@ -154,21 +154,24 @@ def run_headless(model_path="td3_accel_agent.zip", duration=60.0):
     if USE_VELOCITY_PROFILES:
         load_velocity_profiles(city_acc, city_bcc, city_accbcc, city_rl)
 
-    rl_lead_profile = [
-        (0.0,  25.0), (10.0, 25.0), (13.0, 18.0), (20.0, 18.0),
-        (23.0, 28.0), (30.0, 28.0), (33.0, 15.0), (40.0, 15.0),
-        (44.0, 25.0), (50.0, 25.0), (53.0, 30.0), (60.0, 30.0),
-    ]
-    city_rl.lead_velocity_profile = rl_lead_profile
+    if not city_rl.lead_velocity_profile:
+        fallback_profile = [
+            (0.0,  25.0), (10.0, 25.0), (13.0, 18.0), (20.0, 18.0),
+            (23.0, 28.0), (30.0, 28.0), (33.0, 15.0), (40.0, 15.0),
+            (44.0, 25.0), (50.0, 25.0), (53.0, 30.0), (60.0, 30.0),
+        ]
+        for c in (city_acc, city_bcc, city_accbcc, city_rl):
+            c.lead_velocity_profile = list(fallback_profile)
 
     print(f"Running simulation for {duration} seconds ({num_steps} steps)...")
+    obs_dim = getattr(getattr(model, 'observation_space', None), 'shape', [6])[0] if model else 6
     for step in range(num_steps):
         city_acc.run(dt)
         city_bcc.run(dt)
         city_accbcc.run(dt)
 
         if model and city_rl.cars:
-            obs = AccelTrafficEnv.get_city_obs(city_rl, v_des=params["v_des"])
+            obs = AccelTrafficEnv.get_city_obs(city_rl, v_des=params["v_des"], obs_dim=obs_dim)
             action, _ = model.predict(obs, deterministic=True)
             for i, car in enumerate(city_rl.cars[1:]):
                 if i < len(action):

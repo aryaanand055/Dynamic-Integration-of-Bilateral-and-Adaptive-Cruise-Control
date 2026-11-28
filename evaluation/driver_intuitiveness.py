@@ -164,7 +164,7 @@ class IDMCity(City):
             if front_car is not None:
                 front_idx = self.cars.index(front_car)
                 front_pos, front_vel = car_states[front_idx]
-                gap = (car_pos - front_pos - front_car.length) % road_len
+                gap = self.ring_gap(car_pos, front_pos, front_car.length, road_len)
                 vf = front_vel
             else:
                 gap = road_len
@@ -695,11 +695,11 @@ def simulate_benchmark_scenario(sc, rl_model, sim_params=None):
                     return g if g > 0 else float('inf')
 
                 front = min(cars_same, key=gap_to, default=None)
-                fg = (car.pos - front.pos - front.length) % road_len if front else road_len
+                fg = city.ring_gap(car.pos, front.pos, front.length, road_len) if front else road_len
                 vf = front.velocity if front else params['v_des']
 
                 back = min(cars_same, key=gap_from, default=None)
-                bg = (back.pos - car.pos - car.length) % road_len if back else road_len
+                bg = city.ring_gap(back.pos, car.pos, car.length, road_len) if back else road_len
                 vb = back.velocity if back else car.velocity
 
                 record['followers'][k]['a'].append(car.acceleration)
@@ -710,7 +710,11 @@ def simulate_benchmark_scenario(sc, rl_model, sim_params=None):
                 record['followers'][k]['vb'].append(vb)
                 step_gaps.append(fg)
 
-            min_g = min(step_gaps) if step_gaps else road_len
+            raw_min_g = min(
+                (getattr(city.cars[i], '_raw_front_gap', float('inf')) for i in eval_indices),
+                default=float('inf'),
+            )
+            min_g = min([min(step_gaps) if step_gaps else road_len, raw_min_g])
             record['min_gap'] = min(record['min_gap'], min_g)
             collided = (min_g < 0.5) or getattr(city, 'collided_this_step', False)
             if collided:

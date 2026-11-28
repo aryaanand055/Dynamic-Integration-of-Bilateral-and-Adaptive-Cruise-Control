@@ -31,7 +31,7 @@ import evaluation.driver_intuitiveness as di
 from evaluation.evaluate_all_scenarios import get_scenarios
 from simulation.city import City
 from simulation.rl_city import RLCity
-sys.path.insert(0, os.path.dirname(os.path.dirname(HERE))); import dii as D
+import dii.dii as D
 
 NGSIM = os.environ.get('NGSIM_CSV', '')
 DT = 0.1
@@ -136,30 +136,32 @@ def rock_checks(R, v, gap, vf, rng):
     return score, score_app, passed, {k: (None if v is None else float(v)) for k, v in m.items()}
 
 
-# ---------------- rollouts of the 11 repo scenarios (same fixes as dii/new_scenarios/run_new_scenarios.py)
-orig_dd = City.driver_decision
-def dd(self):
-    orig_dd(self)
-    self._human_acc = {i: self.cars[i].acceleration for i in getattr(self, 'car_velocity_profiles', {}) or {}}
-City.driver_decision = dd
-orig_idm = di.IDMCity.driver_decision
-def idm_dd(self):
-    orig_idm(self)
-    for i, a in getattr(self, '_human_acc', {}).items(): self.cars[i].acceleration = a
-di.IDMCity.driver_decision = idm_dd
-orig_rl = Z.FilteredRLCity.driver_decision
-def rl_dd(self):
-    for i in (getattr(self, 'car_velocity_profiles', {}) or {}): self.cars[i].is_rl = False
-    orig_rl(self)
-Z.FilteredRLCity.driver_decision = rl_dd
-di.RLCity = Z.FilteredRLCity                                         # TD3_56 with its 0.35 actuator filter
-
 CAP = []
-orig_cdm = di.compute_dii_metrics
-def cdm(followers, leader, **kw):
-    CAP.append(dict(followers=followers, leader=leader, collisions=kw['collisions']))
-    return orig_cdm(followers, leader, **kw)
-di.compute_dii_metrics = cdm
+
+def _apply_legacy_patches():
+    """Apply scenario monkey-patches only when executing rock_index.py directly as a standalone script."""
+    orig_dd = City.driver_decision
+    def dd(self):
+        orig_dd(self)
+        self._human_acc = {i: self.cars[i].acceleration for i in getattr(self, 'car_velocity_profiles', {}) or {}}
+    City.driver_decision = dd
+    orig_idm = di.IDMCity.driver_decision
+    def idm_dd(self):
+        orig_idm(self)
+        for i, a in getattr(self, '_human_acc', {}).items(): self.cars[i].acceleration = a
+    di.IDMCity.driver_decision = idm_dd
+    orig_rl = Z.FilteredRLCity.driver_decision
+    def rl_dd(self):
+        for i in (getattr(self, 'car_velocity_profiles', {}) or {}): self.cars[i].is_rl = False
+        orig_rl(self)
+    Z.FilteredRLCity.driver_decision = rl_dd
+    di.RLCity = Z.FilteredRLCity                                         # TD3_56 with its 0.35 actuator filter
+
+    orig_cdm = di.compute_dii_metrics
+    def cdm(followers, leader, **kw):
+        CAP.append(dict(followers=followers, leader=leader, collisions=kw['collisions']))
+        return orig_cdm(followers, leader, **kw)
+    di.compute_dii_metrics = cdm
 
 src = inspect.getsource(D.scenario).replace("vf = V[:, :-1]", "vf = d[s + '__vf']")
 ns = dict(D.__dict__); exec(src, ns); dii_score = ns['scenario']
@@ -167,6 +169,7 @@ ns = dict(D.__dict__); exec(src, ns); dii_score = ns['scenario']
 NAMES = ['ACC', 'BCC', 'ACC+BCC', 'TD3_56', 'IDM', 'IDM_default']
 
 if __name__ == '__main__':
+    _apply_legacy_patches()
     rng = np.random.default_rng(0)
     R = build_reference()
     print('NGSIM reference:', R['n_segments'], 'following segments,', len(R['v']), 'samples',

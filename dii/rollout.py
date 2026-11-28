@@ -93,9 +93,9 @@ if controller == 'RL':
     from stable_baselines3 import TD3
     model = TD3.load(os.path.join(vdir, 'td3_accel_agent.zip'), device='cpu')
 
-def rl_obs(city, v_des):
+def rl_obs(city, v_des, obs_dim=6):
     if hasattr(Env, 'get_city_obs'):
-        return Env.get_city_obs(city, v_des)
+        return Env.get_city_obs(city, v_des, obs_dim=obs_dim)
     e = object.__new__(Env)
     e.city = city; e.num_rl_cars = len(city.cars) - 1
     e.sim_params = dict(P, v_des=v_des)
@@ -137,9 +137,10 @@ for sid, v_des, prof, dur in SCEN:
             V[k, i] = c.velocity; A[k, i] = c.acceleration
             G[k, i] = np.nan if i == 0 else (c.pos - city.cars[i - 1].pos - city.cars[i - 1].length) % L
     snap(0)
+    obs_dim = getattr(getattr(model, 'observation_space', None), 'shape', [6])[0] if model is not None else 6
     for k in range(1, steps + 1):
         if controller == 'RL':
-            obs = rl_obs(city, v_des)
+            obs = rl_obs(city, v_des, obs_dim=obs_dim)
             act, _ = model.predict(obs, deterministic=True)
             act = np.asarray(act).reshape(len(city.cars) - 1, -1)
             for i, c in enumerate(city.cars[1:]):

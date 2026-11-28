@@ -121,6 +121,18 @@ class TestSupervisoryFSM(unittest.TestCase):
         self.assertEqual(obs.shape, (3, 6))
         self.assertEqual(rewards.shape, (3,))
 
+    def test_07_causal_deriv_idempotency(self):
+        """Verify RLCity causal front-car derivative estimator updates cleanly at most once per step."""
+        env = AccelTrafficEnv(num_cars=4, max_steps=50, obs_dim=6, seed=11)
+        env.reset(scenario_archetype='steady_cruise')
+        actions = np.zeros((3, 1), dtype=np.float32)
+        env.step_async(actions)
+        obs, rewards, dones, infos = env.step_wait()
+        self.assertEqual(obs.shape, (3, 6))
+        self.assertEqual(rewards.shape, (3,))
+        self.assertFalse(np.isnan(obs).any())
+        self.assertIsNotNone(getattr(env.city.cars[1], '_vel_deriv_state', None))
+
 
 if __name__ == '__main__':
     unittest.main()

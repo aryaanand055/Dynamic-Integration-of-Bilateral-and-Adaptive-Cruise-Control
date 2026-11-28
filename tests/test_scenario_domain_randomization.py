@@ -14,8 +14,8 @@ class TestScenarioDomainRandomization(unittest.TestCase):
         self.env = AccelTrafficEnv(num_cars=6, max_steps=100)
 
     def test_01_archetype_registry(self):
-        """Verify that all 11 scenario archetypes are registered."""
-        self.assertEqual(len(AccelTrafficEnv.SCENARIO_ARCHETYPES), 11)
+        """Verify that all 13 scenario archetypes are registered."""
+        self.assertEqual(len(AccelTrafficEnv.SCENARIO_ARCHETYPES), 13)
         expected = [
             'steady_cruise',
             'urban_stop_and_go',
@@ -27,10 +27,21 @@ class TestScenarioDomainRandomization(unittest.TestCase):
             'aggressive_tailgater',
             'speed_drop_recovery',
             'mixed_idm_traffic',
-            'highway_empirical_highd'
+            'highway_empirical_highd',
+            'ngsim_human_train',
+            'internal_rupture',
         ]
         for name in expected:
             self.assertIn(name, AccelTrafficEnv.SCENARIO_ARCHETYPES)
+
+    def test_08_seeded_env_determinism(self):
+        """Verify seeded AccelTrafficEnv produces identical scenario resets."""
+        e1 = AccelTrafficEnv(num_cars=6, max_steps=50, seed=123)
+        e2 = AccelTrafficEnv(num_cars=6, max_steps=50, seed=123)
+        o1 = e1.reset()
+        o2 = e2.reset()
+        self.assertEqual(e1.scenario_archetype, e2.scenario_archetype)
+        np.testing.assert_allclose(o1, o2)
 
     def test_02_all_archetypes_initialization(self):
         """Verify that every archetype initializes and generates valid 6D canonical observations."""
@@ -132,6 +143,40 @@ class TestScenarioDomainRandomization(unittest.TestCase):
             self.assertEqual(obs.shape, (5, 6))
             self.assertEqual(rewards.shape, (5,))
             self.assertFalse(np.isnan(obs).any())
+
+    def test_09_internal_rupture_execution(self):
+        """Verify internal_rupture forces Car 2 to brake cleanly mid-episode."""
+        self.env.reset(scenario_archetype='internal_rupture')
+        self.assertTrue(self.env.rupture_active)
+        self.env.rupture_step = 4
+        actions = np.zeros((5, 1), dtype=np.float32)
+        for _ in range(5):
+            self.env.step_async(actions)
+            self.env.step_wait()
+        self.assertTrue(self.env.rupture_triggered)
+        self.assertIn(2, self.env.city.car_velocity_profiles)
+        self.assertTrue(self.env.city.cars[2].is_human)
+
+    def test_10_curriculum_and_wide_gap_6d(self):
+        """Verify canonical 6D observation resolves wide (>35m) cut-in gaps and curriculum delay/noise tiers."""
+        env6 = AccelTrafficEnv(num_cars=6, max_steps=50, obs_dim=6, seed=7)
+        obs = env6.reset(scenario_archetype='steady_cruise')
+        self.assertEqual(obs.shape, (5, 6))
+        self.assertFalse(np.isnan(obs).any())
+        # Wide cut-out gap (>40m above desired_gap) must remain distinct above old +1.5 clip
+        env6.city.sensor_delay = 0.0
+        env6.city.sensor_noise = 0.0
+        env6.city._perceived_cache = None
+        env6.city.cars[0].pos = (env6.city.cars[1].pos - 60.0) % 1000.0
+        obs_wide = env6._get_obs()
+        self.assertGreater(obs_wide[0, 1], 1.5)
+
+        env6.set_training_progress(0.8)
+        seen_delays = set()
+        for _ in range(30):
+            env6.reset()
+            seen_delays.add(env6.sim_params['sensor_delay'])
+        self.assertIn(0.3, seen_delays)
 
 
 if __name__ == '__main__':

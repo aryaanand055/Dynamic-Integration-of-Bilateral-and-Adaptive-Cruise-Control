@@ -298,8 +298,13 @@ def evaluate_model_on_scenarios(model_path="td3_accel_agent.zip", scenarios=None
         rl_speeds = []
         road_len = city_rl.roads[0].length
         
-        # Evaluated cars: followers that are autonomous (skip leader and scripted trailing if present)
-        eval_indices = [i for i, car in enumerate(city_rl.cars) if i > 0 and (not follower_profile or i < len(city_rl.cars) - 1)]
+        # Evaluated cars: autonomous followers (exclude leader, scripted trailing, and human IDM vehicles)
+        eval_indices = [
+            i for i, car in enumerate(city_rl.cars)
+            if i > 0 and (not follower_profile or i < len(city_rl.cars) - 1) and not getattr(car, 'is_human', False)
+        ]
+        if not eval_indices:
+            eval_indices = [i for i in range(1, len(city_rl.cars))]
         num_eval = len(eval_indices)
         
         follower_max_decel_rl = np.zeros(num_eval)
@@ -359,7 +364,7 @@ def evaluate_model_on_scenarios(model_path="td3_accel_agent.zip", scenarios=None
                         return g if g > 0 else float('inf')
                     front = min(cars_same, key=gap_to, default=None)
                     back = min(cars_same, key=gap_from, default=None)
-                    fg = (car.pos - front.pos - front.length) % road_len if front else road_len
+                    fg = city.ring_gap(car.pos, front.pos, front.length, road_len) if front else road_len
                     vf = front.velocity if front else params['v_des']
                     vb = back.velocity if back else car.velocity
                     step_gaps.append(fg)
@@ -373,7 +378,11 @@ def evaluate_model_on_scenarios(model_path="td3_accel_agent.zip", scenarios=None
                 cur_acc = np.array(cur_acc)
                 if step > 0:
                     jerks_list.extend(np.abs(cur_acc - prev_acc) / params['dt'])
-                min_g = min(step_gaps) if step_gaps else road_len
+                raw_min_g = min(
+                    (getattr(city.cars[i], '_raw_front_gap', float('inf')) for i in eval_indices),
+                    default=float('inf'),
+                )
+                min_g = min([min(step_gaps) if step_gaps else road_len, raw_min_g])
                 col_front = (min_g < 0.5) or any(getattr(city.cars[i], 'just_collided_front', False) for i in eval_indices)
                 col_rear = any(getattr(city.cars[i], 'just_collided_rear', False) for i in eval_indices)
                 return cur_acc, min_g, col_front, col_rear
@@ -438,6 +447,7 @@ def evaluate_model_on_scenarios(model_path="td3_accel_agent.zip", scenarios=None
                     min_a=params['min_a'],
                     reaction_time=params['reaction_time'],
                     min_gap=params['min_gap'],
+                    car_length=city_rl.cars[0].length if city_rl.cars else 4.0,
                     v_des=params['v_des']
                 )
                 ratios.append(m['max_x_ratio'])

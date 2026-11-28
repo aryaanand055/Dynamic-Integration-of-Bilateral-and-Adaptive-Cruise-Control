@@ -86,11 +86,12 @@ def rollout(ctrl, s, model):
     c0.velocity, c1.velocity, c2.velocity = float(s['vl'][0]), float(s['v'][0]), float(s['v'][0])
     c1.pos = (c0.pos + c0.length + max(float(s['gap'][0]), 1.0)) % 1000
     c2.pos = (c1.pos + c1.length + 6 + 0.8 * float(s['v'][0])) % 1000
-    if ctrl == 'TD3_56':
+    is_rl_ctrl = ctrl in ('TD3_56', 'RL', 'TD3', 'TD3_69')
+    if is_rl_ctrl:
         for i, c in enumerate(city.cars): c.is_rl = i > 0; c.rl_action = 0.0
     v, g, vf, bg = [], [], [], []
     for _ in range(n):
-        if ctrl == 'TD3_56':
+        if is_rl_ctrl:
             obs = Z.AccelTrafficEnv.get_city_obs(city, city.v_des, obs_dim=model.observation_space.shape[0])
             act, _ = model.predict(obs, deterministic=True)
             for i, c in enumerate(city.cars[1:]):

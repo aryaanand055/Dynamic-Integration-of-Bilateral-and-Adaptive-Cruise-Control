@@ -40,19 +40,23 @@ def calculate_energy(model_path="td3_accel_agent.zip", duration=60.0):
             car.is_rl = False
 
     load_velocity_profiles(city_acc, city_bcc, city_accbcc, city_rl)
-    city_rl.lead_velocity_profile = [
-        (0.0, 25.0), (10.0, 25.0), (13.0, 18.0), (20.0, 18.0), 
-        (23.0, 28.0), (30.0, 28.0), (33.0, 15.0), (40.0, 15.0), 
-        (44.0, 25.0), (50.0, 25.0), (53.0, 30.0), (60.0, 30.0)
-    ]
+    if not city_rl.lead_velocity_profile:
+        fallback_profile = [
+            (0.0, 25.0), (10.0, 25.0), (13.0, 18.0), (20.0, 18.0),
+            (23.0, 28.0), (30.0, 28.0), (33.0, 15.0), (40.0, 15.0),
+            (44.0, 25.0), (50.0, 25.0), (53.0, 30.0), (60.0, 30.0)
+        ]
+        for c in (city_acc, city_bcc, city_accbcc, city_rl):
+            c.lead_velocity_profile = list(fallback_profile)
 
+    obs_dim = getattr(getattr(model, 'observation_space', None), 'shape', [6])[0]
     num_steps = int(duration / params['dt'])
     for _ in range(num_steps):
         city_acc.run(params['dt'])
         city_bcc.run(params['dt'])
         city_accbcc.run(params['dt'])
         
-        obs = AccelTrafficEnv.get_city_obs(city_rl, v_des=params['v_des'])
+        obs = AccelTrafficEnv.get_city_obs(city_rl, v_des=params['v_des'], obs_dim=obs_dim)
         action, _ = model.predict(obs, deterministic=True)
         for i, car in enumerate(city_rl.cars[1:]):
             car.rl_action = float(action[i][0])

@@ -20,7 +20,7 @@ class City:
         self.overall_max_gap = 0
         self.all_gaps = []
 
-    def init(self, car_number, kd, kv, kc, v_des, max_v, min_v, min_dis, reaction_time, headway_time, max_a, min_a, min_gap=5.0, dt=0.1, model='ACC', sensor_delay=0.0, sensor_noise=0.0):
+    def init(self, car_number, kd, kv, kc, v_des, max_v, min_v, min_dis, reaction_time, headway_time, max_a, min_a, min_gap=5.0, dt=0.1, model='ACC', sensor_delay=0.0, sensor_noise=0.0, noise_seed=None):
         # Reset simulation state
         self.cars.clear()
         self.roads.clear()
@@ -29,7 +29,10 @@ class City:
         self.dt = dt
         self.sensor_delay = float(sensor_delay)
         self.sensor_noise = float(sensor_noise)
+        self._noise_rng = np.random.default_rng(noise_seed) if noise_seed is not None else np.random
         self._delay_buffer = []
+        self._perceived_cache = None
+        self.step_min_raw_gap = float('inf')
         self.overall_min_gap = float('inf')
         self.overall_max_gap = 0
         self.all_gaps = []
@@ -83,60 +86,93 @@ class City:
             car.just_collided_front = False
             car.just_collided_rear = False
             car._filtered_cmd = 0.0
+            car._raw_front_gap = float('inf')
+
+        # Seed delay buffer with initial t=0 state so lag is exact multiple of dt
+        self._delay_buffer = [[(c.pos, c.velocity) for c in self.cars]]
+
+    @staticmethod
+    def ring_gap(behind_pos, ahead_pos, ahead_length, road_length=1000.0, wrap_tol=5.0):
+        """
+        Signed bumper-to-bumper gap on the circular track where cars move toward decreasing pos.
+        Avoids negative-overlap modulo wrap-around (e.g. -0.5 m becoming 999.5 m) while keeping
+        large open gaps on few-car platoons (e.g. 980.25 m on a 3-car stop) unwrapped.
+        """
+        center_gap = (behind_pos - ahead_pos) % road_length
+        if center_gap > road_length - wrap_tol:
+            center_gap -= road_length
+        return center_gap - ahead_length
 
     def get_perceived_car_states(self):
         """
         Returns perceived (pos, velocity) tuples for all cars,
         accounting for configured sensor_delay and sensor_noise.
+        Caches noisy perception per (step_count, delay_buffer_len) so all consumers
+        within the same simulation step observe a consistent sensor realization.
         """
         current_states = [(c.pos, c.velocity) for c in self.cars]
         if getattr(self, 'sensor_delay', 0.0) <= 0.0 and getattr(self, 'sensor_noise', 0.0) <= 0.0:
             return current_states
 
+        cache_key = (self.step_count, len(self._delay_buffer))
+        cached = getattr(self, '_perceived_cache', None)
+        if cached is not None and cached[0] == cache_key and len(cached[1]) == len(current_states):
+            return cached[1]
+
         dt = max(1e-4, float(self.dt))
         delay_steps = int(round(self.sensor_delay / dt))
 
-        if delay_steps > 0 and len(self._delay_buffer) > delay_steps:
-            delayed_states = self._delay_buffer[-delay_steps - 1]
-        elif self._delay_buffer:
-            delayed_states = self._delay_buffer[0]
+        if delay_steps > 0:
+            if len(self._delay_buffer) > delay_steps:
+                delayed_states = self._delay_buffer[-delay_steps - 1]
+            elif self._delay_buffer:
+                delayed_states = self._delay_buffer[0]
+            else:
+                delayed_states = current_states
         else:
             delayed_states = current_states
 
         if getattr(self, 'sensor_noise', 0.0) > 0.0:
+            rng_noise = getattr(self, '_noise_rng', np.random)
             noisy_states = []
             for p, v in delayed_states:
-                p_noisy = p + float(np.random.normal(0.0, self.sensor_noise))
-                v_noisy = max(0.0, v + float(np.random.normal(0.0, self.sensor_noise * 0.5)))
+                p_noisy = p + float(rng_noise.normal(0.0, self.sensor_noise))
+                v_noisy = max(0.0, v + float(rng_noise.normal(0.0, self.sensor_noise * 0.5)))
                 noisy_states.append((p_noisy, v_noisy))
-            return noisy_states
+            result = noisy_states
+        else:
+            result = delayed_states
 
-        return delayed_states
+        self._perceived_cache = (cache_key, result)
+        return result
 
     def run(self, dt=None):
         # Run one simulation step with real dt
         if dt is None:
             dt = self.dt
         self.collided_this_step = False
+        self.step_min_raw_gap = float('inf')
         for car in self.cars:
             car.just_collided = False
             car.just_collided_front = False
             car.just_collided_rear = False
+            car._raw_front_gap = float('inf')
         if hasattr(self, 'rear_cutout_time') and self.rear_cutout_time is not None:
             if round(self.step_count * dt, 3) >= self.rear_cutout_time:
                 if len(self.cars) > 1 and not getattr(self.cars[-1], 'has_exited', False):
                     self.cars[-1].has_exited = True
 
-        # Record current truth states for sensor delay buffer
+        self.driver_decision()
+        self.move_forward(dt)
+        self.step_count += 1
+
+        # Record post-step truth states for sensor delay buffer
         current_states = [(c.pos, c.velocity) for c in self.cars]
         max_buffer_len = max(20, int(round((getattr(self, 'sensor_delay', 0.0) + 2.0) / max(1e-4, self.dt))))
         self._delay_buffer.append(current_states)
         if len(self._delay_buffer) > max_buffer_len:
             self._delay_buffer.pop(0)
-
-        self.driver_decision()
-        self.move_forward(dt)
-        self.step_count += 1
+        self._perceived_cache = None
         # Calculate and store inter-vehicular distances for final analysis
         gaps = []
         road_length = self.roads[0].length if self.roads else 1000
@@ -153,7 +189,7 @@ class City:
                 return gap if gap > 0 else float('inf')
             
             front_car = min(cars_same_road, key=gap_to, default=None) if cars_same_road else None
-            gap = ((car.pos - front_car.pos - front_car.length) % road_length) if front_car else road_length
+            gap = self.ring_gap(car.pos, front_car.pos, front_car.length, road_length) if front_car else road_length
             car.gap_history.append(gap)
             if gap > 0:
                 gaps.append(gap)
@@ -192,7 +228,7 @@ class City:
                     t1, v1 = profile[i]
                     t2, v2 = profile[i + 1]
                     if t1 <= time <= t2:
-                        alpha = (time - t1) / (t2 - t1)
+                        alpha = (time - t1) / max(1e-6, t2 - t1)
                         target_velocity = v1 + alpha * (v2 - v1)
                         acc = (target_velocity - car.velocity) / dt
                         acc = max(self.min_a, min(self.max_a, acc))
@@ -240,9 +276,8 @@ class City:
                         t1,v1 = self.lead_velocity_profile[i]
                         t2, v2 = self.lead_velocity_profile[i+1]
                         if t1 <= time <= t2:
-                            alpha = (time - t1) / (t2 - t1)
+                            alpha = (time - t1) / max(1e-6, t2 - t1)
                             target_velocity = v1 + alpha * (v2 - v1)
-                            acc = self.kc * (target_velocity - car.velocity)
                             acc = (target_velocity - car.velocity) / dt
                             acc = max(self.min_a, min(self.max_a, acc))
                             last_acc = car.acceleration
@@ -316,7 +351,7 @@ class City:
                     # Forward collision prevention floor: trailing car must not ram the car ahead
                     front_idx = self.cars.index(front_car) if front_car in self.cars else None
                     front_car_pos, front_car_vel = car_states[front_idx] if front_idx is not None else (car.pos, car.velocity)
-                    cur_gap = (car.pos - front_car_pos - (front_car.length if front_car else 0)) % road_length if front_car else road_length
+                    cur_gap = self.ring_gap(car.pos, front_car_pos, front_car.length, road_length) if front_car else road_length
                     
                     # Smoothly cap target velocity based on headway to front car: v_safe = front_v + (gap - s_safe)/T
                     # Ensures trailing car closes aggressively without ramming into the rear of car 13
@@ -354,7 +389,7 @@ class City:
 
                 front_idx = self.cars.index(front_car) if front_car in self.cars else None
                 front_car_pos, front_car_vel = car_states[front_idx] if front_idx is not None else (car.pos, car.velocity)
-                gap = (car.pos - front_car_pos - (front_car.length if front_car else 0)) % road_length if front_car else road_length
+                gap = self.ring_gap(car.pos, front_car_pos, front_car.length, road_length) if front_car else road_length
                 
                 v = max(0.0, car.velocity)
                 vf = max(0.0, front_car_vel)
@@ -385,7 +420,7 @@ class City:
                 car_pos, car_vel = car_states[idx]
                 front_idx = self.cars.index(front_car) if front_car in self.cars else None
                 front_car_pos, front_car_vel = car_states[front_idx] if front_idx is not None else (car_pos, car_vel)
-                gap = (car_pos - front_car_pos - (front_car.length if front_car else 0)) % road_length if front_car else road_length
+                gap = self.ring_gap(car_pos, front_car_pos, front_car.length, road_length) if front_car else road_length
                 
                 rel_v = front_car_vel - car_vel
                 desired_gap = self.min_dis + car_vel * self.reaction_time
@@ -401,12 +436,12 @@ class City:
                 front_idx = self.cars.index(front_car) if front_car in self.cars else None
                 front_car_pos, front_car_vel = car_states[front_idx] if front_idx is not None else (car_pos, car_vel)
                 desired_gap = self.min_dis + car_vel * self.reaction_time
-                front_gap = abs((car_pos - front_car_pos - (front_car.length if front_car else 0)) % road_length) if front_car else road_length
+                front_gap = self.ring_gap(car_pos, front_car_pos, front_car.length, road_length) if front_car else road_length
 
                 if back_car is not None and back_car in self.cars:
                     back_idx = self.cars.index(back_car)
                     back_car_pos, back_car_vel = car_states[back_idx]
-                    back_gap = abs((back_car_pos - car_pos - car.length) % road_length)
+                    back_gap = self.ring_gap(back_car_pos, car_pos, car.length, road_length)
                     gap_factor = self.kd * (front_gap - desired_gap) + self.kd * (desired_gap - back_gap)
                     velocity_factor =  self.kv * (front_car_vel - car_vel) + self.kv * (back_car_vel - car_vel)
                 else:
@@ -423,12 +458,12 @@ class City:
                 car_pos, car_vel = car_states[idx]
                 front_idx = self.cars.index(front_car) if front_car in self.cars else None
                 front_car_pos, front_car_vel = car_states[front_idx] if front_idx is not None else (car_pos, car_vel)
-                front_gap = abs((car_pos - front_car_pos - (front_car.length if front_car else 0)) % road_length) if front_car else road_length
+                front_gap = self.ring_gap(car_pos, front_car_pos, front_car.length, road_length) if front_car else road_length
 
                 if back_car is not None and back_car in self.cars:
                     back_idx = self.cars.index(back_car)
                     back_car_pos, back_car_vel = car_states[back_idx]
-                    back_gap = abs((back_car_pos - car_pos - car.length) % road_length)
+                    back_gap = self.ring_gap(back_car_pos, car_pos, car.length, road_length)
                     vf = back_car_vel
                 else:
                     back_gap = road_length
@@ -521,9 +556,7 @@ class City:
 
 
         # 1.2) Front Ratio
-        # if back_gap < front_ratio_validation_threshold:
         g_threshold = max(10, car.velocity * car.headway_time)
-        g_threshold = 10
         front_ratio = math.exp(-0.01* math.pow((front_gap - g_threshold), 2))
         raw_iF += front_ratio * front_ratio_w
         total_w += front_ratio_w
@@ -620,6 +653,7 @@ class City:
             car.just_collided = False
             car.just_collided_front = False
             car.just_collided_rear = False
+            car._raw_front_gap = float('inf')
 
         # Sort cars by position to check for overlaps (circular road)
         road_length = self.roads[0].length if self.roads else 1000
@@ -632,7 +666,11 @@ class City:
             min_gap = self.min_gap  # Use instance parameter
 
             # Calculate gap considering circular road: car is ahead, next_car is behind
-            hasCollided = ((next_car.pos - car.pos) % road_length) <= car.length
+            raw_gap = self.ring_gap(next_car.pos, car.pos, car.length, road_length)
+            next_car._raw_front_gap = raw_gap
+            if raw_gap < self.step_min_raw_gap:
+                self.step_min_raw_gap = raw_gap
+            hasCollided = raw_gap <= 0.0
             if hasCollided:
                 self.collided_this_step = True
                 car.just_collided = True

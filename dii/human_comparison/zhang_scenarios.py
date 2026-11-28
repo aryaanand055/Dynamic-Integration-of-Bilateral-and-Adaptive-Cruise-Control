@@ -75,6 +75,8 @@ def _make_city(ctrl, params):
                                 'reaction_time', 'headway_time', 'max_a', 'min_a', 'min_gap']]
     if ctrl == 'TD3_56':
         c = FilteredRLCity(); model = 'ACC'
+    elif ctrl in ('RL', 'TD3', 'TD3_69'):
+        c = RLCity(); model = 'ACC'
     elif ctrl == 'IDM':
         c = FixedIDMCity(idm_params=get_gap_matched_idm_params(params)); model = 'ACC'
     else:

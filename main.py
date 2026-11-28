@@ -38,10 +38,10 @@ def run_eval(model_path="td3_accel_agent.zip", sensor_delay=0.0, sensor_noise=0.
     from evaluation.evaluate_all_scenarios import evaluate_model_on_scenarios
     evaluate_model_on_scenarios(model_path, sensor_delay=sensor_delay, sensor_noise=sensor_noise)
 
-def run_train(fine_tune="", timesteps=150000, lr=0.0003):
+def run_train(fine_tune="", timesteps=150000, lr=0.0002, seed=42, obs_dim=6):
     """Runs TD3 model training."""
     from training.train_td3_accel import train
-    train(fine_tune=fine_tune, timesteps=timesteps, lr=lr)
+    train(fine_tune=fine_tune, timesteps=timesteps, lr=lr, seed=seed, obs_dim=obs_dim)
 
 def run_headless_sim(model_path="td3_accel_agent.zip", duration=60.0):
     """Runs headless multi-model simulation comparison."""
@@ -76,13 +76,13 @@ def run_test_suite(model_path="td3_accel_agent.zip"):
     print("\n[Test 3/4] Diagnostic Scenario Rollouts...")
     run_diagnostics(model_path=model_path)
 
-    print("\n[Test 4/4] GUI Step Loop (60s Headless) & Metric Label Audit...")
+    print("\n[Test 4/4] Full Unittest Suite (tests/test_*.py)...")
     import unittest
-    suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_gui_intuitiveness')
+    suite = unittest.defaultTestLoader.discover(start_dir=str(PROJECT_ROOT / "tests"), pattern="test_*.py")
     runner = unittest.TextTestRunner(verbosity=1)
     res = runner.run(suite)
     if not res.wasSuccessful():
-        raise RuntimeError("GUI Intuitiveness verification tests failed!")
+        raise RuntimeError("Unit tests failed!")
     print("\n>>> All verification tests passed successfully!")
 
 def run_reward_logger(model_path="td3_accel_agent.zip"):
@@ -119,6 +119,9 @@ def main():
 
     parser.add_argument("--model", type=str, default="td3_accel_agent.zip", help="Path or name of target model")
     parser.add_argument("--timesteps", type=int, default=150000, help="Timesteps for training")
+    parser.add_argument("--lr", type=float, default=0.0002, help="Learning rate for training")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed for training")
+    parser.add_argument("--obs-dim", type=int, default=6, help="Observation dimension (6 or 7; default 6 canonical)")
     parser.add_argument("--fine-tune", type=str, default="", help="Base model for fine-tuning")
     parser.add_argument("--delay", type=float, default=0.0, help="Perception delay in seconds")
     parser.add_argument("--noise", type=float, default=0.0, help="Sensor noise std dev in meters")
@@ -131,7 +134,7 @@ def main():
     elif args.eval:
         run_eval(model_path=args.model, sensor_delay=args.delay, sensor_noise=args.noise)
     elif args.train:
-        run_train(fine_tune=args.fine_tune, timesteps=args.timesteps)
+        run_train(fine_tune=args.fine_tune, timesteps=args.timesteps, lr=args.lr, seed=args.seed, obs_dim=args.obs_dim)
     elif args.headless:
         run_headless_sim(model_path=args.model)
     elif args.energy:

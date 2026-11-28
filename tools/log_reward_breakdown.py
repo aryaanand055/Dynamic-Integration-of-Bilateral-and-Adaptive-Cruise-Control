@@ -49,14 +49,14 @@ def generate_reward_breakdown_log(
     lines.append(f"Model: {resolved_model} | Environment: AccelTrafficEnv | Followers: 14 RL Agents | Timestep dt = {dt}s")
     lines.append("=" * 170)
     lines.append("")
-    lines.append("SUMMARY OF ALL 24 REWARD COMPONENTS LOGGED:")
-    lines.append("  Safety & Collision : r_col (Collision), r_dng (Danger Boundary), r_safe (Emergency Braking)")
-    lines.append("  Headway Regulation : r_head (Safe Headway), r_lag (Anti-Lag), r_catch (Open Catch-Up), r_open_h (Open Hesitation)")
-    lines.append("  Speed & Progress   : r_v_mtch (Relative Vel Match), r_cls_dmp (Closing Damp), r_spd (Speed Gaussian), r_spd_lin (Speed Linear), r_stall (Anti-Stall)")
-    lines.append("  String Stability   : r_strg (Shockwave Damping), r_panic (Anti-Panic Brake)")
-    lines.append("  Standstill Control : r_std_gap (Queue Buffer), r_pre_stp (Premature Stop), r_hold (Standstill Auto-Hold), r_laun (Drive-Off Launch)")
-    lines.append("  BCC Lattice        : r_bcc_tg (Rear Tailgate), r_bcc_dmp (Rear Damp), r_bcc_cns (Midpoint Consensus), r_bcc (Total BCC)")
-    lines.append("  Comfort & Power    : r_acc (Cruise a=0 Bias), r_jerk (Jerk Minimization), r_act_d (Action Delta Chattering), r_c_lock (Cruising Attractor Lock), r_enrg (Traction Power)")
+    lines.append("SUMMARY OF ALL TD3_69 REWARD COMPONENTS LOGGED:")
+    lines.append("  Safety & Collision : r_col, r_dng, r_safe (r_ttc + r_drac)")
+    lines.append("  Headway Regulation : r_head, r_hw_c (r_hw_catchup), r_lag, r_ctch, r_oph, r_hum")
+    lines.append("  Speed & Progress   : r_vmt, r_app (r_approach_decel), r_cld, r_spd, r_spl, r_stl")
+    lines.append("  String Stability   : r_strg, r_panic")
+    lines.append("  Standstill Control : r_std_gap, r_pre_stp, r_hold, r_laun")
+    lines.append("  BCC Lattice        : r_bcc_tg, r_bcc_dmp, r_bcc_cns, r_bcc")
+    lines.append("  Comfort & Power    : r_acc, r_jrk, r_act_d, r_flip, r_c_lock, r_enrg, r_eco, r_coast (w_energy)")
     lines.append("=" * 170)
     
     csv_rows = []
@@ -64,13 +64,15 @@ def generate_reward_breakdown_log(
         "phase", "step", "time_sec", "car_idx",
         "v_ego", "a_cmd", "front_gap", "desired_gap", "effective_desired_gap", "v_rel_f",
         "v_lead", "a_lead", "back_gap", "v_rear", "e_f", "target_v", "v_err", "jerk", "act_delta",
-        "r_collision", "r_danger", "r_safety_brake",
-        "r_headway", "r_lag", "r_catchup", "r_open_road_hesitation",
-        "r_v_match", "r_closing_damp", "r_speed", "r_speed_linear", "r_stall",
+        "h", "ttc", "w_energy",
+        "r_collision", "r_danger", "r_ttc", "r_drac", "r_safety_brake",
+        "r_headway", "r_hw_catchup", "r_lag", "r_catchup", "r_open_road_hesitation", "r_human",
+        "r_v_match", "r_approach_decel", "r_closing_damp", "r_speed", "r_speed_linear", "r_stall",
         "r_string", "r_panic_brake",
         "r_standstill_gap", "r_premature_stop", "r_standstill_hold", "r_launch",
         "r_bcc_tailgate", "r_bcc_damp", "r_bcc_consensus", "r_bcc",
-        "r_accel", "r_jerk", "r_act_delta", "r_comf", "r_cruise_lock", "r_energy",
+        "r_accel", "r_jerk", "r_act_delta", "r_flip", "r_comf", "r_cruise_lock",
+        "r_energy", "r_eco_accel", "r_coast",
         "total_reward"
     ]
     csv_rows.append(csv_headers)
@@ -145,8 +147,9 @@ def generate_reward_breakdown_log(
         snapshot_step = ph.get('snapshot_step', 5)
         snapshot_data = None
         
+        obs_dim = getattr(getattr(model, 'observation_space', None), 'shape', [6])[0]
         for step in range(ph['steps']):
-            obs = AccelTrafficEnv.get_city_obs(city, 15.0)
+            obs = AccelTrafficEnv.get_city_obs(city, 15.0, obs_dim=obs_dim)
             act, _ = model.predict(obs, deterministic=True)
             acts = [float(a[0]) for a in act]
             
@@ -193,13 +196,15 @@ def generate_reward_breakdown_log(
                     f"{binp['v_lead']:.3f}", f"{binp['a_lead']:.3f}", f"{binp['back_gap']:.3f}", f"{binp['v_rear']:.3f}",
                     f"{binp['e_f']:.4f}", f"{binp['target_v']:.3f}", f"{binp['v_err']:.4f}",
                     f"{binp['jerk']:.3f}", f"{binp['act_delta']:.4f}",
-                    f"{brew['r_collision']:.3f}", f"{brew['r_danger']:.3f}", f"{brew['r_safety_brake']:.3f}",
-                    f"{brew['r_headway']:.3f}", f"{brew['r_lag']:.3f}", f"{brew['r_catchup']:.3f}", f"{brew['r_open_road_hesitation']:.3f}",
-                    f"{brew['r_v_match']:.3f}", f"{brew['r_closing_damp']:.3f}", f"{brew['r_speed']:.3f}", f"{brew['r_speed_linear']:.3f}", f"{brew['r_stall']:.3f}",
+                    f"{brew.get('h', 0.0):.3f}", f"{brew.get('ttc', float('inf')):.3f}", f"{brew.get('w_energy', 1.0):.3f}",
+                    f"{brew['r_collision']:.3f}", f"{brew['r_danger']:.3f}", f"{brew.get('r_ttc', 0.0):.3f}", f"{brew.get('r_drac', 0.0):.3f}", f"{brew['r_safety_brake']:.3f}",
+                    f"{brew['r_headway']:.3f}", f"{brew.get('r_hw_catchup', 0.0):.3f}", f"{brew['r_lag']:.3f}", f"{brew['r_catchup']:.3f}", f"{brew['r_open_road_hesitation']:.3f}", f"{brew.get('r_human', 0.0):.3f}",
+                    f"{brew['r_v_match']:.3f}", f"{brew.get('r_approach_decel', 0.0):.3f}", f"{brew['r_closing_damp']:.3f}", f"{brew['r_speed']:.3f}", f"{brew['r_speed_linear']:.3f}", f"{brew['r_stall']:.3f}",
                     f"{brew['r_string']:.3f}", f"{brew['r_panic_brake']:.3f}",
                     f"{brew['r_standstill_gap']:.3f}", f"{brew['r_premature_stop']:.3f}", f"{brew['r_standstill_hold']:.3f}", f"{brew['r_launch']:.3f}",
                     f"{brew['r_bcc_tailgate']:.3f}", f"{brew['r_bcc_damp']:.3f}", f"{brew['r_bcc_consensus']:.3f}", f"{brew['r_bcc']:.3f}",
-                    f"{brew['r_accel']:.3f}", f"{brew['r_jerk']:.3f}", f"{brew['r_act_delta']:.3f}", f"{brew['r_comf']:.3f}", f"{brew['r_cruise_lock']:.3f}", f"{brew['r_energy']:.3f}",
+                    f"{brew['r_accel']:.3f}", f"{brew['r_jerk']:.3f}", f"{brew['r_act_delta']:.3f}", f"{brew.get('r_flip', 0.0):.3f}", f"{brew['r_comf']:.3f}", f"{brew['r_cruise_lock']:.3f}",
+                    f"{brew['r_energy']:.3f}", f"{brew.get('r_eco_accel', 0.0):.3f}", f"{brew.get('r_coast', 0.0):.3f}",
                     f"{b['total_reward']:.4f}"
                 ])
                 
@@ -212,13 +217,13 @@ def generate_reward_breakdown_log(
             srew = snapshot_data['rewards']
             lines.append(f"      Inputs: v_ego={sinp['v_ego']:.2f} m/s, a_cmd={sinp['a_cmd']:+.2f} m/s², s_front={sinp['front_gap']:.2f} m, s_des={sinp['desired_gap']:.2f} m, v_rel={sinp['v_rel_f']:+.2f} m/s, a_lead={sinp['a_lead']:+.2f} m/s², Jerk={sinp['jerk']:.2f} m/s³")
             lines.append(f"      Calculated Reward Component Values:")
-            lines.append(f"        • Safety & Boundary : r_col = {srew['r_collision']:+6.2f} | r_dng = {srew['r_danger']:+6.2f} | r_safe = {srew['r_safety_brake']:+6.2f}")
-            lines.append(f"        • Headway Control   : r_head = {srew['r_headway']:+6.2f} | r_lag = {srew['r_lag']:+6.2f} | r_ctch = {srew['r_catchup']:+6.2f} | r_oph = {srew['r_open_road_hesitation']:+6.2f}")
-            lines.append(f"        • Velocity Matching : r_vmt = {srew['r_v_match']:+6.2f} | r_cld = {srew['r_closing_damp']:+6.2f} | r_spd = {srew['r_speed']:+6.2f} | r_spl = {srew['r_speed_linear']:+6.2f} | r_stl = {srew['r_stall']:+6.2f}")
+            lines.append(f"        • Safety & Boundary : r_col = {srew['r_collision']:+6.2f} | r_dng = {srew['r_danger']:+6.2f} | r_ttc = {srew.get('r_ttc', 0.0):+6.2f} | r_drac = {srew.get('r_drac', 0.0):+6.2f} | r_safe = {srew['r_safety_brake']:+6.2f}")
+            lines.append(f"        • Headway Control   : r_head = {srew['r_headway']:+6.2f} | r_hw_c = {srew.get('r_hw_catchup', 0.0):+6.2f} | r_lag = {srew['r_lag']:+6.2f} | r_ctch = {srew['r_catchup']:+6.2f} | r_hum = {srew.get('r_human', 0.0):+6.2f}")
+            lines.append(f"        • Velocity Matching : r_vmt = {srew['r_v_match']:+6.2f} | r_app = {srew.get('r_approach_decel', 0.0):+6.2f} | r_cld = {srew['r_closing_damp']:+6.2f} | r_spd = {srew['r_speed']:+6.2f} | r_spl = {srew['r_speed_linear']:+6.2f} | r_stl = {srew['r_stall']:+6.2f}")
             lines.append(f"        • String Stability  : r_str = {srew['r_string']:+6.2f} | r_pnc = {srew['r_panic_brake']:+6.2f}")
             lines.append(f"        • Standstill & Que  : r_sgp = {srew['r_standstill_gap']:+6.2f} | r_pst = {srew['r_premature_stop']:+6.2f} | r_hld = {srew['r_standstill_hold']:+6.2f} | r_lau = {srew['r_launch']:+6.2f}")
             lines.append(f"        • Bilateral BCC     : r_b_tg = {srew['r_bcc_tailgate']:+6.2f} | r_b_dmp = {srew['r_bcc_damp']:+6.2f} | r_b_cns = {srew['r_bcc_consensus']:+6.2f} (r_bcc = {srew['r_bcc']:+6.2f})")
-            lines.append(f"        • Comfort & Power   : r_acc = {srew['r_accel']:+6.2f} | r_jrk = {srew['r_jerk']:+6.2f} | r_act = {srew['r_act_delta']:+6.2f} | r_lck = {srew['r_cruise_lock']:+6.2f} | r_eng = {srew['r_energy']:+6.2f}")
+            lines.append(f"        • Comfort & Power   : r_acc = {srew['r_accel']:+6.2f} | r_jrk = {srew['r_jerk']:+6.2f} | r_act = {srew['r_act_delta']:+6.2f} | r_flp = {srew.get('r_flip', 0.0):+6.2f} | r_lck = {srew['r_cruise_lock']:+6.2f} | r_eng = {srew['r_energy']:+6.2f} | r_eco = {srew.get('r_eco_accel', 0.0):+6.2f} | r_cst = {srew.get('r_coast', 0.0):+6.2f} (w_e={srew.get('w_energy', 1.0):.2f})")
             lines.append(f"        ----------------------------------------------------------------------------------------------------")
             lines.append(f"        TOTAL STEP REWARD   : {snapshot_data['total_reward']:+8.4f}")
             lines.append("")
