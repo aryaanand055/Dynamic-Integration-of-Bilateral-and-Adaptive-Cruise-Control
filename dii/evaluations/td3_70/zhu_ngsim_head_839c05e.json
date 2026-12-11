@@ -1,0 +1,182 @@
+{
+ "test_403": {
+  "Human (NGSIM)": {
+   "events_min_ttc_below_5s": 0.3771712158808933,
+   "headway_mean": 1.6187589340800272,
+   "jerk_mean_abs": 1.7264117853862726,
+   "collisions": 0,
+   "near_crash_0.5m": 1
+  },
+  "ACC": {
+   "events_min_ttc_below_5s": 0.34739454094292804,
+   "headway_mean": 1.5655893558756735,
+   "jerk_mean_abs": 0.7245755229282261,
+   "collisions": 0,
+   "near_crash_0.5m": 0,
+   "rmspe_spacing_mean": 0.3389370558897495,
+   "rmspe_speed_mean": 0.12116996700177887,
+   "ks_ttc": 0.12473931826816148,
+   "ks_headway": 0.28762871911758714,
+   "ks_jerk": 0.34095123749998724,
+   "ks_mean": 0.25110642496191193
+  },
+  "BCC": {
+   "events_min_ttc_below_5s": 0.3349875930521092,
+   "headway_mean": 1.5650422639827983,
+   "jerk_mean_abs": 0.7691493859005232,
+   "collisions": 0,
+   "near_crash_0.5m": 0,
+   "rmspe_spacing_mean": 0.3392986171147381,
+   "rmspe_speed_mean": 0.11677457452025691,
+   "ks_ttc": 0.12931122461280037,
+   "ks_headway": 0.29274695754812974,
+   "ks_jerk": 0.32536576528466854,
+   "ks_mean": 0.24914131581519952
+  },
+  "ACC+BCC": {
+   "events_min_ttc_below_5s": 0.3349875930521092,
+   "headway_mean": 1.5657052900939772,
+   "jerk_mean_abs": 0.7536096920816728,
+   "collisions": 0,
+   "near_crash_0.5m": 0,
+   "rmspe_spacing_mean": 0.3392132503364577,
+   "rmspe_speed_mean": 0.11719730564420845,
+   "ks_ttc": 0.12973552630756097,
+   "ks_headway": 0.29238064227278276,
+   "ks_jerk": 0.3315995629417939,
+   "ks_mean": 0.2512385771740459
+  },
+  "TD3_70": {
+   "events_min_ttc_below_5s": 0.14640198511166252,
+   "headway_mean": 1.6876400134297227,
+   "jerk_mean_abs": 0.7306139645992593,
+   "collisions": 0,
+   "near_crash_0.5m": 0,
+   "rmspe_spacing_mean": 0.3284379207641979,
+   "rmspe_speed_mean": 0.09812760238076126,
+   "ks_ttc": 0.19553766011904372,
+   "ks_headway": 0.3185518336114616,
+   "ks_jerk": 0.3367838902157204,
+   "ks_mean": 0.2836244613154086,
+   "share_jerk_at_cap_5": 0.0040358423671492645
+  },
+  "TD3_57": {
+   "events_min_ttc_below_5s": 0.1315136476426799,
+   "headway_mean": 2.298942713104872,
+   "jerk_mean_abs": 0.5886516031483451,
+   "collisions": 0,
+   "near_crash_0.5m": 0,
+   "rmspe_spacing_mean": 0.36007594148588884,
+   "rmspe_speed_mean": 0.1164907279250155,
+   "ks_ttc": 0.17413270716194057,
+   "ks_headway": 0.2657216747938022,
+   "ks_jerk": 0.37396889938664,
+   "ks_mean": 0.2712744271141276,
+   "share_jerk_at_cap_5": 0.004138015591634056
+  },
+  "TD3_68": {
+   "events_min_ttc_below_5s": 0.2878411910669975,
+   "headway_mean": 12.359246605249346,
+   "jerk_mean_abs": 1.3706208966101199,
+   "collisions": 0,
+   "near_crash_0.5m": 80,
+   "rmspe_spacing_mean": 2.8515128136051997,
+   "rmspe_speed_mean": 0.5041889709661044,
+   "ks_ttc": 0.21921400745458433,
+   "ks_headway": 0.5418944023448908,
+   "ks_jerk": 0.25021060572515075,
+   "ks_mean": 0.33710633850820865,
+   "share_jerk_at_cap_5": 0.019096175656207533
+  }
+ },
+ "all_1341": {
+  "Human (NGSIM)": {
+   "events_min_ttc_below_5s": 0.313944817300522,
+   "headway_mean": 1.6763432403087897,
+   "jerk_mean_abs": 1.7150309651183435,
+   "collisions": 0,
+   "near_crash_0.5m": 2
+  },
+  "ACC": {
+   "events_min_ttc_below_5s": 0.3460104399701715,
+   "headway_mean": 1.561599294179917,
+   "jerk_mean_abs": 0.72659605926814,
+   "collisions": 0,
+   "near_crash_0.5m": 0,
+   "rmspe_spacing_mean": 0.3435382561226287,
+   "rmspe_speed_mean": 0.12134919258684286,
+   "ks_ttc": 0.09580809260736844,
+   "ks_headway": 0.25424802078217335,
+   "ks_jerk": 0.341089916218684,
+   "ks_mean": 0.2303820098694086
+  },
+  "BCC": {
+   "events_min_ttc_below_5s": 0.32662192393736017,
+   "headway_mean": 1.5609666128091937,
+   "jerk_mean_abs": 0.7676362760914995,
+   "collisions": 0,
+   "near_crash_0.5m": 0,
+   "rmspe_spacing_mean": 0.34414005342132714,
+   "rmspe_speed_mean": 0.11665799575883441,
+   "ks_ttc": 0.10296249198541502,
+   "ks_headway": 0.2586836927277838,
+   "ks_jerk": 0.3254343690298969,
+   "ks_mean": 0.2290268512476986
+  },
+  "ACC+BCC": {
+   "events_min_ttc_below_5s": 0.3243847874720358,
+   "headway_mean": 1.5616252992010664,
+   "jerk_mean_abs": 0.7524248903838268,
+   "collisions": 0,
+   "near_crash_0.5m": 0,
+   "rmspe_spacing_mean": 0.3440162951982823,
+   "rmspe_speed_mean": 0.11714624580535438,
+   "ks_ttc": 0.1025937859756687,
+   "ks_headway": 0.2580257553152385,
+   "ks_jerk": 0.3318480538094933,
+   "ks_mean": 0.23082253170013348
+  },
+  "TD3_70": {
+   "events_min_ttc_below_5s": 0.12229679343773303,
+   "headway_mean": 1.7093416792609242,
+   "jerk_mean_abs": 0.7174293730182592,
+   "collisions": 0,
+   "near_crash_0.5m": 0,
+   "rmspe_spacing_mean": 0.32724035626834036,
+   "rmspe_speed_mean": 0.09762651187494648,
+   "ks_ttc": 0.17073163414692683,
+   "ks_headway": 0.29443162547607793,
+   "ks_jerk": 0.34025427407072734,
+   "ks_mean": 0.26847251123124405,
+   "share_jerk_at_cap_5": 0.003808956631244611
+  },
+  "TD3_57": {
+   "events_min_ttc_below_5s": 0.10961968680089486,
+   "headway_mean": 2.567311210833659,
+   "jerk_mean_abs": 0.5783587438029949,
+   "collisions": 0,
+   "near_crash_0.5m": 0,
+   "rmspe_spacing_mean": 0.3733696552336889,
+   "rmspe_speed_mean": 0.11860092448322997,
+   "ks_ttc": 0.15933642351427071,
+   "ks_headway": 0.2278997548717134,
+   "ks_jerk": 0.37802573773259546,
+   "ks_mean": 0.2550873053728599,
+   "share_jerk_at_cap_5": 0.0038306689247451908
+  },
+  "TD3_68": {
+   "events_min_ttc_below_5s": 0.255779269202088,
+   "headway_mean": 12.535114455634377,
+   "jerk_mean_abs": 1.3518260461409453,
+   "collisions": 0,
+   "near_crash_0.5m": 250,
+   "rmspe_spacing_mean": 2.8188225022703,
+   "rmspe_speed_mean": 0.5041297523207855,
+   "ks_ttc": 0.2047315398161351,
+   "ks_headway": 0.5553753625508353,
+   "ks_jerk": 0.253812532741481,
+   "ks_mean": 0.3379731450361505,
+   "share_jerk_at_cap_5": 0.018458551231707393
+  }
+ }
+}

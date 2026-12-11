@@ -1,0 +1,130 @@
+{
+ "test_403": {
+  "n_events": 403,
+  "controllers": {
+   "Human (NGSIM)": {
+    "events_min_ttc_below_5s": 0.3771712158808933,
+    "headway_mean": 1.6187589340800272,
+    "jerk_mean_abs": 1.7264117853862726,
+    "collisions": 0,
+    "near_crash_0.5m": 1
+   },
+   "ACC": {
+    "events_min_ttc_below_5s": 0.34739454094292804,
+    "headway_mean": 1.5655893558756735,
+    "jerk_mean_abs": 0.7245755229282261,
+    "collisions": 0,
+    "near_crash_0.5m": 0,
+    "rmspe_spacing_mean": 0.3389370558897495,
+    "rmspe_speed_mean": 0.12116996700177887,
+    "ks_ttc": 0.12473931826816148,
+    "ks_headway": 0.28762871911758714,
+    "ks_jerk": 0.34095123749998724,
+    "ks_mean": 0.25110642496191193
+   },
+   "BCC": {
+    "events_min_ttc_below_5s": 0.3349875930521092,
+    "headway_mean": 1.5650422639827983,
+    "jerk_mean_abs": 0.7691493859005232,
+    "collisions": 0,
+    "near_crash_0.5m": 0,
+    "rmspe_spacing_mean": 0.3392986171147381,
+    "rmspe_speed_mean": 0.11677457452025691,
+    "ks_ttc": 0.12931122461280037,
+    "ks_headway": 0.29274695754812974,
+    "ks_jerk": 0.32536576528466854,
+    "ks_mean": 0.24914131581519952
+   },
+   "ACC+BCC": {
+    "events_min_ttc_below_5s": 0.3349875930521092,
+    "headway_mean": 1.5655703505245018,
+    "jerk_mean_abs": 0.7545439285628777,
+    "collisions": 0,
+    "near_crash_0.5m": 0,
+    "rmspe_spacing_mean": 0.33919296973618135,
+    "rmspe_speed_mean": 0.11723383412972647,
+    "ks_ttc": 0.12999627344482179,
+    "ks_headway": 0.2922992388782612,
+    "ks_jerk": 0.3313011002460835,
+    "ks_mean": 0.2511988708563888
+   },
+   "TD3_67": {
+    "events_min_ttc_below_5s": 0.14392059553349876,
+    "headway_mean": 2.117595059856135,
+    "jerk_mean_abs": 1.4699352423810037,
+    "collisions": 0,
+    "near_crash_0.5m": 0,
+    "rmspe_spacing_mean": 0.4474234499502072,
+    "rmspe_speed_mean": 0.10705890275196057,
+    "ks_ttc": 0.20115041413367324,
+    "ks_headway": 0.17382677357645815,
+    "ks_jerk": 0.2529276882101631,
+    "ks_mean": 0.20930162530676485
+   }
+  }
+ },
+ "all_1341": {
+  "n_events": 1341,
+  "controllers": {
+   "Human (NGSIM)": {
+    "events_min_ttc_below_5s": 0.313944817300522,
+    "headway_mean": 1.6763432403087897,
+    "jerk_mean_abs": 1.7150309651183435,
+    "collisions": 0,
+    "near_crash_0.5m": 2
+   },
+   "ACC": {
+    "events_min_ttc_below_5s": 0.3460104399701715,
+    "headway_mean": 1.561599294179917,
+    "jerk_mean_abs": 0.72659605926814,
+    "collisions": 0,
+    "near_crash_0.5m": 0,
+    "rmspe_spacing_mean": 0.3435382561226287,
+    "rmspe_speed_mean": 0.12134919258684286,
+    "ks_ttc": 0.09580809260736844,
+    "ks_headway": 0.25424802078217335,
+    "ks_jerk": 0.341089916218684,
+    "ks_mean": 0.2303820098694086
+   },
+   "BCC": {
+    "events_min_ttc_below_5s": 0.32662192393736017,
+    "headway_mean": 1.5609666128091937,
+    "jerk_mean_abs": 0.7676362760914995,
+    "collisions": 0,
+    "near_crash_0.5m": 0,
+    "rmspe_spacing_mean": 0.34414005342132714,
+    "rmspe_speed_mean": 0.11665799575883441,
+    "ks_ttc": 0.10296249198541502,
+    "ks_headway": 0.2586836927277838,
+    "ks_jerk": 0.3254343690298969,
+    "ks_mean": 0.2290268512476986
+   },
+   "ACC+BCC": {
+    "events_min_ttc_below_5s": 0.3251304996271439,
+    "headway_mean": 1.561491937375795,
+    "jerk_mean_abs": 0.7532754803083811,
+    "collisions": 0,
+    "near_crash_0.5m": 0,
+    "rmspe_spacing_mean": 0.34400398845740443,
+    "rmspe_speed_mean": 0.11718190199211662,
+    "ks_ttc": 0.10278457742818514,
+    "ks_headway": 0.25808753347604085,
+    "ks_jerk": 0.3314357642138063,
+    "ks_mean": 0.23076929170601077
+   },
+   "TD3_67": {
+    "events_min_ttc_below_5s": 0.12080536912751678,
+    "headway_mean": 2.303608231916098,
+    "jerk_mean_abs": 1.3948429375898228,
+    "collisions": 0,
+    "near_crash_0.5m": 0,
+    "rmspe_spacing_mean": 0.4739275857720591,
+    "rmspe_speed_mean": 0.11015160183694737,
+    "ks_ttc": 0.1992387803656787,
+    "ks_headway": 0.15276503603211228,
+    "ks_jerk": 0.2729189056656903,
+    "ks_mean": 0.20830757402116043
+   }
+  }
+ }
+}

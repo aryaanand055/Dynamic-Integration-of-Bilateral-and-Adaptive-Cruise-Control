@@ -1,0 +1,28 @@
+{
+ "test_403": {
+  "events_min_ttc_below_5s": 0.1662531017369727,
+  "headway_mean": 1.555958071360514,
+  "jerk_mean_abs": 0.6160324970919193,
+  "collisions": 0,
+  "near_crash_0.5m": 0,
+  "rmspe_spacing_mean": 0.31916022578757525,
+  "rmspe_speed_mean": 0.10215153623765032,
+  "ks_ttc": 0.14167603718628813,
+  "ks_headway": 0.2901522243477553,
+  "ks_jerk": 0.36793269019591596,
+  "ks_mean": 0.2665869839099864
+ },
+ "all_1341": {
+  "events_min_ttc_below_5s": 0.13571961222967935,
+  "headway_mean": 1.5563895817225413,
+  "jerk_mean_abs": 0.6110401031112078,
+  "collisions": 0,
+  "near_crash_0.5m": 0,
+  "rmspe_spacing_mean": 0.3229905609619208,
+  "rmspe_speed_mean": 0.10185021294028372,
+  "ks_ttc": 0.12390711385485326,
+  "ks_headway": 0.26105597410259507,
+  "ks_jerk": 0.3706961464178501,
+  "ks_mean": 0.25188641145843277
+ }
+}
