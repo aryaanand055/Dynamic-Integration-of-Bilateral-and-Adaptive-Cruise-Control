@@ -108,6 +108,12 @@ class TestSupervisoryFSM(unittest.TestCase):
         self.assertEqual(obs_7d.shape, (3, 7))
         self.assertFalse(np.isnan(obs_7d).any())
 
+        # 9D Tier 3
+        obs_9d = AccelTrafficEnv.get_city_obs(city, v_des=15.0, obs_dim=9)
+        self.assertEqual(obs_9d.shape, (3, 9))
+        self.assertFalse(np.isnan(obs_9d).any())
+        self.assertTrue(np.allclose(obs_9d[:, :6], obs_6d, atol=1e-5))
+
     def test_06_env_canonical_6d_step(self):
         """Verify AccelTrafficEnv steps cleanly with canonical 6D observation space."""
         env = AccelTrafficEnv(num_cars=4, max_steps=50, obs_dim=6)

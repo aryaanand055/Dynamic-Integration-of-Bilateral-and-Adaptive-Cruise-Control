@@ -1,138 +1,402 @@
 [
   {
     "step": 7000,
-    "total_timesteps": 120000,
-    "progress_pct": 5.8,
-    "elapsed_sec": 6.4,
-    "fps": 78,
+    "total_timesteps": 350000,
+    "progress_pct": 2.0,
+    "elapsed_sec": 6.2,
+    "fps": 80,
     "ep_rew_mean": null
   },
   {
     "step": 14000,
-    "total_timesteps": 120000,
-    "progress_pct": 11.7,
-    "elapsed_sec": 38.3,
-    "fps": 26,
+    "total_timesteps": 350000,
+    "progress_pct": 4.0,
+    "elapsed_sec": 64.8,
+    "fps": 15,
     "ep_rew_mean": null
   },
   {
     "step": 21000,
-    "total_timesteps": 120000,
-    "progress_pct": 17.5,
-    "elapsed_sec": 80.6,
-    "fps": 18,
-    "ep_rew_mean": -21.89
+    "total_timesteps": 350000,
+    "progress_pct": 6.0,
+    "elapsed_sec": 127.7,
+    "fps": 11,
+    "ep_rew_mean": -16.64
   },
   {
     "step": 28000,
-    "total_timesteps": 120000,
-    "progress_pct": 23.3,
-    "elapsed_sec": 132.1,
-    "fps": 15,
-    "ep_rew_mean": -21.89
+    "total_timesteps": 350000,
+    "progress_pct": 8.0,
+    "elapsed_sec": 185.0,
+    "fps": 10,
+    "ep_rew_mean": -16.64
   },
   {
     "step": 35000,
-    "total_timesteps": 120000,
-    "progress_pct": 29.2,
-    "elapsed_sec": 178.9,
-    "fps": 13,
-    "ep_rew_mean": -19.88
+    "total_timesteps": 350000,
+    "progress_pct": 10.0,
+    "elapsed_sec": 240.9,
+    "fps": 10,
+    "ep_rew_mean": -10.3
   },
   {
     "step": 42000,
-    "total_timesteps": 120000,
-    "progress_pct": 35.0,
-    "elapsed_sec": 229.7,
-    "fps": 13,
-    "ep_rew_mean": -19.88
+    "total_timesteps": 350000,
+    "progress_pct": 12.0,
+    "elapsed_sec": 710.2,
+    "fps": 4,
+    "ep_rew_mean": -10.3
   },
   {
     "step": 49000,
-    "total_timesteps": 120000,
-    "progress_pct": 40.8,
-    "elapsed_sec": 262.9,
-    "fps": 13,
-    "ep_rew_mean": -13.68
+    "total_timesteps": 350000,
+    "progress_pct": 14.0,
+    "elapsed_sec": 765.3,
+    "fps": 4,
+    "ep_rew_mean": -6.06
   },
   {
     "step": 56000,
-    "total_timesteps": 120000,
-    "progress_pct": 46.7,
-    "elapsed_sec": 294.0,
-    "fps": 13,
-    "ep_rew_mean": -13.68
+    "total_timesteps": 350000,
+    "progress_pct": 16.0,
+    "elapsed_sec": 795.4,
+    "fps": 5,
+    "ep_rew_mean": -6.06
   },
   {
     "step": 63000,
-    "total_timesteps": 120000,
-    "progress_pct": 52.5,
-    "elapsed_sec": 322.4,
-    "fps": 13,
-    "ep_rew_mean": -10.36
+    "total_timesteps": 350000,
+    "progress_pct": 18.0,
+    "elapsed_sec": 841.7,
+    "fps": 5,
+    "ep_rew_mean": -5.13
   },
   {
     "step": 70000,
-    "total_timesteps": 120000,
-    "progress_pct": 58.3,
-    "elapsed_sec": 350.7,
-    "fps": 14,
-    "ep_rew_mean": -10.36
+    "total_timesteps": 350000,
+    "progress_pct": 20.0,
+    "elapsed_sec": 887.1,
+    "fps": 5,
+    "ep_rew_mean": -5.13
   },
   {
     "step": 77000,
-    "total_timesteps": 120000,
-    "progress_pct": 64.2,
-    "elapsed_sec": 381.6,
-    "fps": 14,
-    "ep_rew_mean": -8.92
+    "total_timesteps": 350000,
+    "progress_pct": 22.0,
+    "elapsed_sec": 931.7,
+    "fps": 5,
+    "ep_rew_mean": -3.96
   },
   {
     "step": 84000,
-    "total_timesteps": 120000,
-    "progress_pct": 70.0,
-    "elapsed_sec": 412.2,
-    "fps": 14,
-    "ep_rew_mean": -8.92
+    "total_timesteps": 350000,
+    "progress_pct": 24.0,
+    "elapsed_sec": 975.7,
+    "fps": 6,
+    "ep_rew_mean": -3.96
   },
   {
     "step": 91000,
-    "total_timesteps": 120000,
-    "progress_pct": 75.8,
-    "elapsed_sec": 441.2,
-    "fps": 14,
-    "ep_rew_mean": -6.85
+    "total_timesteps": 350000,
+    "progress_pct": 26.0,
+    "elapsed_sec": 1024.6,
+    "fps": 6,
+    "ep_rew_mean": -2.99
   },
   {
     "step": 98000,
-    "total_timesteps": 120000,
-    "progress_pct": 81.7,
-    "elapsed_sec": 469.4,
-    "fps": 14,
-    "ep_rew_mean": -6.85
+    "total_timesteps": 350000,
+    "progress_pct": 28.0,
+    "elapsed_sec": 1066.7,
+    "fps": 6,
+    "ep_rew_mean": -2.99
   },
   {
     "step": 105000,
-    "total_timesteps": 120000,
-    "progress_pct": 87.5,
-    "elapsed_sec": 500.8,
-    "fps": 14,
-    "ep_rew_mean": -5.47
+    "total_timesteps": 350000,
+    "progress_pct": 30.0,
+    "elapsed_sec": 1112.7,
+    "fps": 6,
+    "ep_rew_mean": -2.33
   },
   {
     "step": 112000,
-    "total_timesteps": 120000,
-    "progress_pct": 93.3,
-    "elapsed_sec": 534.1,
-    "fps": 14,
-    "ep_rew_mean": -5.47
+    "total_timesteps": 350000,
+    "progress_pct": 32.0,
+    "elapsed_sec": 1160.6,
+    "fps": 6,
+    "ep_rew_mean": -2.33
   },
   {
     "step": 119000,
-    "total_timesteps": 120000,
-    "progress_pct": 99.2,
-    "elapsed_sec": 561.9,
-    "fps": 15,
-    "ep_rew_mean": -3.11
+    "total_timesteps": 350000,
+    "progress_pct": 34.0,
+    "elapsed_sec": 1203.3,
+    "fps": 7,
+    "ep_rew_mean": -0.27
+  },
+  {
+    "step": 126000,
+    "total_timesteps": 350000,
+    "progress_pct": 36.0,
+    "elapsed_sec": 1249.0,
+    "fps": 7,
+    "ep_rew_mean": -0.27
+  },
+  {
+    "step": 133000,
+    "total_timesteps": 350000,
+    "progress_pct": 38.0,
+    "elapsed_sec": 1324.1,
+    "fps": 7,
+    "ep_rew_mean": 0.89
+  },
+  {
+    "step": 140000,
+    "total_timesteps": 350000,
+    "progress_pct": 40.0,
+    "elapsed_sec": 8290.0,
+    "fps": 1,
+    "ep_rew_mean": 0.89
+  },
+  {
+    "step": 147000,
+    "total_timesteps": 350000,
+    "progress_pct": 42.0,
+    "elapsed_sec": 8440.2,
+    "fps": 1,
+    "ep_rew_mean": 1.5
+  },
+  {
+    "step": 154000,
+    "total_timesteps": 350000,
+    "progress_pct": 44.0,
+    "elapsed_sec": 8534.8,
+    "fps": 1,
+    "ep_rew_mean": 1.5
+  },
+  {
+    "step": 161000,
+    "total_timesteps": 350000,
+    "progress_pct": 46.0,
+    "elapsed_sec": 8596.5,
+    "fps": 1,
+    "ep_rew_mean": 1.43
+  },
+  {
+    "step": 168000,
+    "total_timesteps": 350000,
+    "progress_pct": 48.0,
+    "elapsed_sec": 8649.0,
+    "fps": 1,
+    "ep_rew_mean": 1.43
+  },
+  {
+    "step": 175000,
+    "total_timesteps": 350000,
+    "progress_pct": 50.0,
+    "elapsed_sec": 8699.3,
+    "fps": 1,
+    "ep_rew_mean": 1.29
+  },
+  {
+    "step": 182000,
+    "total_timesteps": 350000,
+    "progress_pct": 52.0,
+    "elapsed_sec": 8749.3,
+    "fps": 1,
+    "ep_rew_mean": 1.29
+  },
+  {
+    "step": 189000,
+    "total_timesteps": 350000,
+    "progress_pct": 54.0,
+    "elapsed_sec": 8798.6,
+    "fps": 1,
+    "ep_rew_mean": 1.56
+  },
+  {
+    "step": 196000,
+    "total_timesteps": 350000,
+    "progress_pct": 56.0,
+    "elapsed_sec": 8857.8,
+    "fps": 1,
+    "ep_rew_mean": 1.56
+  },
+  {
+    "step": 203000,
+    "total_timesteps": 350000,
+    "progress_pct": 58.0,
+    "elapsed_sec": 8901.1,
+    "fps": 1,
+    "ep_rew_mean": 1.89
+  },
+  {
+    "step": 210000,
+    "total_timesteps": 350000,
+    "progress_pct": 60.0,
+    "elapsed_sec": 8941.3,
+    "fps": 1,
+    "ep_rew_mean": 1.89
+  },
+  {
+    "step": 217000,
+    "total_timesteps": 350000,
+    "progress_pct": 62.0,
+    "elapsed_sec": 8979.7,
+    "fps": 1,
+    "ep_rew_mean": 1.65
+  },
+  {
+    "step": 224000,
+    "total_timesteps": 350000,
+    "progress_pct": 64.0,
+    "elapsed_sec": 9020.8,
+    "fps": 1,
+    "ep_rew_mean": 1.65
+  },
+  {
+    "step": 231000,
+    "total_timesteps": 350000,
+    "progress_pct": 66.0,
+    "elapsed_sec": 9054.2,
+    "fps": 1,
+    "ep_rew_mean": 0.55
+  },
+  {
+    "step": 238000,
+    "total_timesteps": 350000,
+    "progress_pct": 68.0,
+    "elapsed_sec": 9095.4,
+    "fps": 1,
+    "ep_rew_mean": 0.55
+  },
+  {
+    "step": 245000,
+    "total_timesteps": 350000,
+    "progress_pct": 70.0,
+    "elapsed_sec": 9132.5,
+    "fps": 1,
+    "ep_rew_mean": 0.52
+  },
+  {
+    "step": 252000,
+    "total_timesteps": 350000,
+    "progress_pct": 72.0,
+    "elapsed_sec": 9169.9,
+    "fps": 1,
+    "ep_rew_mean": 0.52
+  },
+  {
+    "step": 259000,
+    "total_timesteps": 350000,
+    "progress_pct": 74.0,
+    "elapsed_sec": 9209.9,
+    "fps": 2,
+    "ep_rew_mean": -0.39
+  },
+  {
+    "step": 266000,
+    "total_timesteps": 350000,
+    "progress_pct": 76.0,
+    "elapsed_sec": 9260.6,
+    "fps": 2,
+    "ep_rew_mean": -0.39
+  },
+  {
+    "step": 273000,
+    "total_timesteps": 350000,
+    "progress_pct": 78.0,
+    "elapsed_sec": 9302.2,
+    "fps": 2,
+    "ep_rew_mean": 0.75
+  },
+  {
+    "step": 280000,
+    "total_timesteps": 350000,
+    "progress_pct": 80.0,
+    "elapsed_sec": 9343.7,
+    "fps": 2,
+    "ep_rew_mean": 0.75
+  },
+  {
+    "step": 287000,
+    "total_timesteps": 350000,
+    "progress_pct": 82.0,
+    "elapsed_sec": 9394.8,
+    "fps": 2,
+    "ep_rew_mean": 1.27
+  },
+  {
+    "step": 294000,
+    "total_timesteps": 350000,
+    "progress_pct": 84.0,
+    "elapsed_sec": 9439.8,
+    "fps": 2,
+    "ep_rew_mean": 1.27
+  },
+  {
+    "step": 301000,
+    "total_timesteps": 350000,
+    "progress_pct": 86.0,
+    "elapsed_sec": 9482.8,
+    "fps": 2,
+    "ep_rew_mean": 1.18
+  },
+  {
+    "step": 308000,
+    "total_timesteps": 350000,
+    "progress_pct": 88.0,
+    "elapsed_sec": 9520.5,
+    "fps": 2,
+    "ep_rew_mean": 1.18
+  },
+  {
+    "step": 315000,
+    "total_timesteps": 350000,
+    "progress_pct": 90.0,
+    "elapsed_sec": 9552.5,
+    "fps": 2,
+    "ep_rew_mean": 2.22
+  },
+  {
+    "step": 322000,
+    "total_timesteps": 350000,
+    "progress_pct": 92.0,
+    "elapsed_sec": 9584.3,
+    "fps": 2,
+    "ep_rew_mean": 2.22
+  },
+  {
+    "step": 329000,
+    "total_timesteps": 350000,
+    "progress_pct": 94.0,
+    "elapsed_sec": 9619.8,
+    "fps": 2,
+    "ep_rew_mean": 3.02
+  },
+  {
+    "step": 336000,
+    "total_timesteps": 350000,
+    "progress_pct": 96.0,
+    "elapsed_sec": 9654.1,
+    "fps": 2,
+    "ep_rew_mean": 3.02
+  },
+  {
+    "step": 343000,
+    "total_timesteps": 350000,
+    "progress_pct": 98.0,
+    "elapsed_sec": 9696.8,
+    "fps": 2,
+    "ep_rew_mean": 2.8
+  },
+  {
+    "step": 350000,
+    "total_timesteps": 350000,
+    "progress_pct": 100.0,
+    "elapsed_sec": 9737.7,
+    "fps": 2,
+    "ep_rew_mean": 2.8
   }
 ]

@@ -2830,3 +2830,187 @@ To address the four empirical limitations identified in `TD3_69` while **strictl
 - **`main.py --energy`**: Exited `0` (`ACC: 3.3151 kWh`, `BCC: 1.7160 kWh`, `ACC+BCC: 1.8864 kWh`, `RL: 1.7079 kWh`).
 - **`main.py --rewards`**: Exited `0` (`logs/reward_breakdown_log.txt`, `logs/reward_telemetry.csv`).
 - **Regenerated logs & plots for `models/TD3_70.zip`**: `models/TD3_70.benchmark.json`, `models/TD3_70_sensor_robustness.json`, `logs/driver_intuitiveness.json`, `logs/idm_comparison.json`, `plots/dii_comparison.png`, `plots/cut_in_vulnerability.png`, `plots/idm_comparison.png`.
+
+---
+
+## Phase 37: `TD3_71` — Wave-Crest Phase-Lead Refinement (6D-Constrained)
+
+**Date**: 2026-11-28  
+**Base Model**: `models/TD3_70.zip` (`models/TD3_70_vecnormalize.pkl`, promoted `seed2`)  
+**TensorBoard Run ID**: `TD3_71_1` (`tensorboard_logs/TD3_71_1`)  
+**Saved Versioned Model**: `models/TD3_71.zip` (`models/TD3_71_vecnormalize.pkl`)  
+**Promoted Active Paths**: `models/td3_accel_agent.zip`, `models/td3_accel_agent_vecnormalize.pkl`, `td3_accel_agent.zip`, `td3_accel_agent_vecnormalize.pkl`  
+**Observation Space**: Strictly `obs_dim = 6` canonical (zero new input states added)
+
+### 1. Root-Cause Diagnosis of `TD3_70` Scenario 5 Wave Amplification (`2.31x`)
+- Telemetry across Scenario 5 (`sinusoidal_string_stability`, 15 cars) showed downstream cars 4–14 already attenuated monotonically (`0.98x -> 0.69x -> ... -> 0.38x`), while only lead followers (Cars 1–2) amplified (`2.31x`, `2.27x`).
+- Specifically, `TD3_70` under-accelerated during the initial acceleration upswing (`t = 16–18 s`: `+0.92 -> +0.81 m/s^2`), allowing the gap to stretch to `31.12 m`, and then surged late (`+1.84 -> +1.46 m/s^2` at `t = 19–20 s`) after the lead vehicle already crested (`a_0 = 0.00 -> -0.68 m/s^2`), overshooting speed (`v_1 = 19.11 m/s` vs `v_0 = 17.35 m/s` at `t = 21 s`) and forcing a hard `-3.84 m/s^2` braking slam.
+- Conversely, `r_catchup` (`+3.5`) and `w_catchup` in `env/accel_traffic_env.py` kept rewarding acceleration into `h > 1.40 s` even while `front_car.acceleration < 0` near a wave crest, while `r_string`'s acceleration overshoot guard previously shut off above `1.25 * desired_gap`.
+
+### 2. Targeted Code & Reward Updates
+
+#### A. Wave-Crest Phase-Lead Reward Shaping (`env/accel_traffic_env.py`)
+- **Sinusoidal upswing acceleration tracking (`r_string`)**: Added `+1.6 * w_string * exp(-((a - a_f) / 0.45)^2)` when `front_car.acceleration > 0.25` and `0.90 * desired_gap <= front_gap <= 1.75 * desired_gap`, encouraging early synchronous acceleration on wave upswings instead of delayed catch-up.
+- **Wave-crest surge penalty (`r_string`)**: Added `-2.5 * w_string * min(((a - crest_cap) / 0.7)^2, 2.5)` when `front_car.acceleration <= 0.10`, `front_gap <= 1.75 * desired_gap`, and `v_rel_f <= 2.5`, where `crest_cap = max(0.35, front_car.acceleration + 0.35)`, penalizing hard acceleration spikes once the lead vehicle crests or begins decelerating.
+- **Crest gating on gap catch-up terms**: Scaled `w_catchup`, `r_hw_catchup`, and `r_catchup` by `w_crest_ok = float(np.clip((front_car.acceleration + 0.45) / 0.45, 0.0, 1.0)) if gap_ratio_cur <= 1.85 else 1.0`, suppressing false catch-up bonuses into a decelerating lead unless the gap is very wide (`> 1.85 * desired_gap`).
+
+#### B. Base-Preserving Anchored Fine-Tuning (`training/train_td3_accel.py`)
+- Added `--preserve-base` (`preserve_base: bool = False` in `train()` and `SafePriorAnchorCallback`) to refine `models/TD3_70.zip` cleanly without re-distilling over out-of-distribution priors:
+  - Skips `calibrate_wide_gap_prior()` so converged `TD3_70` weights start intact.
+  - Tightened OU exploration `sigma = 0.10`, `learning_starts = 7,000`, `CriticWarmupCallback(warmup_until = min(15,000, int(timesteps * 0.22))) = 15,000`.
+  - Configured `SafePriorAnchorCallback` against `orig_actor` (`TD3_70.zip`) across four preserved zones: (1) emergency closure one-sided clamp (`vr <= -1.8, ef <= -0.5`), (2) wide-gap catch-up (`ef >= 11 m` or `ratio >= 0.95`), (3) origin `a(0) = 0`, and (4) calm Zhu/highD equilibrium core (`|ef| <= 2.2 m, |vr| <= 0.9 m/s, |ae| <= 0.8 m/s^2`), isolating gradient updates primarily to the transient wave upswing/crest band.
+- **Training CLI & Hyperparameters**:
+  - `.\.venv\Scripts\python.exe training/train_td3_accel.py --fine-tune models/TD3_70.zip --preserve-base --timesteps 70000 --lr 0.00008 --gradient-steps 2 --run-id TD3_71 --seed 101 --obs-dim 6 --target-noise 0.10 --no-update-active`
+  - Ended at `70,000` steps (`n_updates = 130,720`, `ep_rew_mean = -1.43`, post-training rollout reward `79.4477`, analytical `calibrate_zero_drift()` verified `a(0) = +0.00000000 m/s^2`).
+
+### 3. Quantitative Comparison (`TD3_70` vs `TD3_71` vs Baselines)
+
+| Metric / Suite | `TD3_70` (Prev Champ) | **`TD3_71` (Promoted)** | `ACC` | `BCC` | `ACC+BCC` | `IDM (Gap-Ref)` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Sc. 5 Sinusoidal Shockwave** | `2.31x` | **`1.44x`** (`-37.7%`) | `2.30x` | `0.97x` | `1.96x` | `0.85x` |
+| **Sc. 5 Mean Jerk / Energy** | `0.33 m/s^3` / `2.437 kWh` | **`0.27 m/s^3` / `2.420 kWh`** | `0.59` / `5.556` | `0.31` / `3.326` | `0.53` / `5.061` | — |
+| **Zhu 403 Col / Near-Crash** | `0 / 0` | **`0 / 0`** | — | — | — | — |
+| **Zhu 403 Mean Headway** | `1.688 s` | **`1.559 s`** (Target `1.40–1.90 s`) | — | — | — | — |
+| **Zhu 403 Mean \|Jerk\| / Speed Ratio** | `0.731 m/s^3` / `100.3%` | **`0.716 m/s^3` / `101.0%`** | — | — | — | — |
+| **Zhu 403 Time < 3s TTC / Min TTC** | `0.02%` / `1.67 s` | **`0.02%` / `1.67 s`** | — | — | — | — |
+| **11-Sc Nominal Collisions** | `0 / 11` | **`0 / 11`** | `1 / 11` (`Sc 2: 8`) | `0 / 11` | `0 / 11` | — |
+| **Overall DII (`R-Decoup`)** | `92.1` (`1.00`) | **`93.0`** (`1.00`) | `89.2` (`1.00`) | `84.8` (`0.87`) | `85.4` (`0.88`) | `80.9` (`0.91`) |
+| **Overall MinGap (DII Suite)** | `4.81 m` | **`4.93 m`** | `-1.67 m` | `1.00 m` | `2.53 m` | `4.49 m` |
+| **Peak Cut-In % / Mean CIVI_X** | `0.0%` / `0.000` | **`0.0%` / `0.000`** | `0.0%` / `0.000` | `99.3%` / `0.120` | `0.0%` / `0.000` | `40.2%` / `0.005` |
+| **highD Wave / Jerk / Flips/m** | `0.52x` / `0.19` / `6.4` | **`0.48x` / `0.13` / `3.1`** | `0.56x` / `0.31` / `11.0` | `0.44x` / `0.14` / `6.6` | `0.47x` / `0.22` / `9.6` | `0.51x` / `0.29` (DII) / `1.1` |
+| **4-Tier Robustness (`0/100/200/300 ms`)** | `0 / 0 / 0 / 1 (66 steps)` | **`0 / 0 / 0 / 1 (93 steps)`** | Severe fails `6/11` | Severe fails `4/11` | Severe fails `4/11` | — |
+
+#### A. Per-Scenario Highlight Deltas (`scripts/benchmark_td3_69.py` + `evaluation/driver_intuitiveness.py`)
+1. `steady_cruise_15`: `min_gap = 18.00 m`, `jerk = 0.00 m/s^3`, `energy = 0.881 kWh`, `DII = 100.0`.
+2. `urban_stop_and_go`: `min_gap = 5.04 m` (`ACC`: `8` colls), `jerk = 0.66 m/s^3`, `energy = 3.319 kWh`, `shockwave = 0.99x`, `DII = 85.5`.
+3. `full_stop_standstill_hold`: `min_gap = 4.93 m`, `jerk = 0.26 m/s^3`, `energy = 0.823 kWh`, `shockwave = 0.91x`, `DII = 94.2`.
+4. `lead_emergency_braking`: `min_gap = 4.93 m` (up from `4.81 m`; vs `ACC 3.10 m`, `ACC+BCC 2.53 m`), `jerk = 0.41 m/s^3`, `DII = 92.4`.
+5. `sinusoidal_string_stability`: `min_gap = 10.50 m`, `jerk = 0.27 m/s^3`, `energy = 2.420 kWh` (`-56.4%` vs `ACC 5.556`, `-52.2%` vs `ACC+BCC 5.061`), **`shockwave = 1.44x`** (`-37.7%` vs `TD3_70` `2.31x`), `DII = 88.5` (`C3 = 0.64`).
+6. `three_car_trailing_halt`: `min_gap = 18.00 m`, `R-Decoup = 1.00`, `Cut-In s_f/X = 0.58x` (`T = 0.0 s`, vs `BCC 6.21x`), `DII = 100.0`.
+7. `three_car_lead_stop`: `min_gap = 5.78 m` (`+0.81 m` vs `TD3_70` `4.97 m`), `jerk = 0.41 m/s^3`, `DII = 87.9`.
+8. `aggressive_rear_tailgater`: `min_gap = 18.00 m`, `jerk = 0.00 m/s^3`, `shockwave = 0.00x`, `Cut-In s_f/X = 0.58x`, `DII = 100.0`.
+9. `internal_car3_emergency_brake`: `min_gap = 4.93 m` (`+0.06 m` vs `TD3_70` `4.87 m`), `jerk = 0.33 m/s^3`, `Cut-In = 0.84x (T = 0.0 s)`, `DII = 93.1`.
+10. `mixed_heterogeneous_traffic`: `min_gap = 9.44 m`, `jerk = 0.11 m/s^3`, `shockwave = 0.92x`, `Cut-In = 0.91x (T = 0.0 s)`, `DII = 92.6`.
+11. `highway_empirical_highd`: `min_gap = 13.85 m`, `jerk = 0.13 m/s^3`, `energy = 4.196 kWh`, `shockwave = 0.48x`, `highD Flips/m = 3.1` (`-51.6%` vs `TD3_70` `6.4`; vs `ACC 11.0`, `ACC+BCC 9.6`), `DII = 88.8`.
+- **IDM Human Reference Similarity**: vs `Gap-Matched IDM`: `Accel RMSE = 0.659`, `Gap RMSE = 8.82 m`, `W1 Accel = 0.215`, `W1 Headway = 0.570 s`, **`Similarity = 0.353`** (beats `ACC 0.301`, `BCC 0.302`, `ACC+BCC 0.287`); vs `Default IDM`: `Similarity = 0.287`.
+
+#### B. 4-Tier Sensor Robustness Sweep (`models/TD3_71_sensor_robustness.json`)
+
+| Metric / Scenario | Nominal (0 ms, 0 cm) | Mild (100 ms, 15 cm) | Moderate (200 ms, 30 cm) | Severe (300 ms, 50 cm) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Active Collisions (11 Scenarios)** | **0 / 11** | **0 / 11** | **0 / 11** | **1 / 11** (`93` steps, Sc. 2 only) |
+| **Urban Stop-and-Go Min Gap** | `5.04 m` | `5.81 m` | `5.97 m` | `-1.45 m` (`+1.04 m` vs `TD3_70`) |
+| **Full Stop & Hold Min Gap** | `4.93 m` | `5.57 m` | `5.79 m` | `4.33 m` |
+| **Emergency Braking (-4.5 m/s^2)** | `4.93 m` | `5.24 m` | `4.83 m` | `4.07 m` |
+| **3-Car Lead Stop Min Gap** | `5.78 m` | `6.38 m` | `5.84 m` | `5.03 m` |
+| **Internal Car #3 Rupture Min Gap** | `4.93 m` | `5.67 m` | `5.95 m` | `4.91 m` |
+| **Mean Jerk Across Scenarios** | `0.24 m/s^3` | `0.59 m/s^3` | `0.90 m/s^3` | `1.37 m/s^3` |
+| **highD Highway Shockwave Ratio** | `0.48x` | `0.96x` | `1.21x` | `1.42x` |
+
+### 4. Emergent Trade-offs & Side Effects Noted
+1. **Wave attenuation vs stop-and-go energy under 6D Markov constraint**: Cutting Scenario 5 wave amplification from `2.31x` to `1.44x` (and reducing Scenario 5 energy from `2.437` to `2.420 kWh` and `highD` jerk/flips from `0.19`/`6.4` to `0.13`/`3.1`) increased Scenario 2 (`urban_stop_and_go`) platoon energy from `1.708 kWh` (`TD3_70`) to `3.319 kWh` (matching `ACC 3.315 kWh`) and shifted Scenario 2/3 peak `Cut-In s_f/X` to `1.42x` (`10.3 s`) / `1.38x` (`7.8 s`) in the 11-scenario benchmark (`Total T(s_f>X) = 2.0 s` in the 8-scenario DII cut-in summary vs `0.0 s` on `TD3_70`, while `Peak Cut-In %` stayed `0.0%`). Mechanically, faster upswing tracking accelerates earlier into clearing stop-and-go waves, trading low-speed fuel economy for tighter harmonic wave damping and lower highway acceleration jitter.
+2. **Preserved safety & robustness margins**: Emergency clearances improved across the board (`Sc 4: 4.81 -> 4.93 m`, `Sc 7: 4.97 -> 5.78 m`, `Sc 9: 4.87 -> 4.93 m`, overall DII `MinGap: 4.81 -> 4.93 m`) while preserving `0 / 11` collisions at `0 ms`, `100 ms`, and `200 ms / 30 cm`, and improving worst-case `300 ms / 50 cm` Urban min gap from `-2.49 m` to `-1.45 m`.
+
+### 5. Final Verification Summary
+- **`unittest discover -s tests -v`**: **`48 / 48` passed** (`20.517 s`, `0` skipped, `0` failed, exit code `0`).
+- **`main.py --energy`**: Exited `0` (`ACC: 3.3151 kWh`, `BCC: 1.7160 kWh`, `ACC+BCC: 1.8864 kWh`, `RL: 3.3186 kWh`).
+- **`main.py --rewards`**: Exited `0` (`logs/reward_breakdown_log.txt`, `logs/reward_telemetry.csv`).
+- **Artifacts regenerated for `TD3_71`**: `models/TD3_71.benchmark.json`, `models/TD3_71_sensor_robustness.json`, `logs/driver_intuitiveness.json`, `logs/idm_comparison.json`, `plots/dii_comparison.png`, `plots/cut_in_vulnerability.png`, `plots/idm_comparison.png`.
+
+---
+
+## Phase 38A: Track A (`TD3_74_T12`) — Tier 1 + Tier 2 Refinement (Strictly 6D-Constrained)
+
+**Date**: 2026-11-28 (verified 2026-12-12)  
+**Isolated Worktree**: `subagent-Tier-1-2-6D-Refinement-Specialist-self-95e626bd` (branch `subagent-Tier-1-2-6D-Refinement-Specialist-self-95e626bd`)  
+**TensorBoard Run ID**: `TD3_74_T12_1` (intermediate runs: `TD3_72_T12_1`, `TD3_73_T12_1`)  
+**Champion Model Path**: `models/TD3_74_T12.zip` (`models/TD3_74_T12_vecnormalize.pkl`)  
+**Observation Space**: Strictly `obs_dim = 6` (`[ego_accel, front_gap_err, front_rel_vel, back_gap_err, back_rel_vel, rel_gap_ratio_err]`)
+
+### 1. Code, Wrapper & Reward Changes (Track A)
+1. **Tier 2 Causal Perception Conditioning & Noise-Aware AEB (`simulation/rl_city.py`)**:
+   - Added `RLCity.condition_perception()` (alpha-beta filter gated strictly on `sensor_noise > 0`, returning bit-for-bit unblurred perceived states under `0 ms / 0 cm` nominal conditions, cached per `(step_key, front_id, back_id)`).
+   - Extended `RLCity.update_causal_front_deriv()` to accept an optional `filtered_af` estimate and added `aeb_gap_delay_bound` + kinematic stopping floor inside `RLCity.driver_decision()` when `sensor_delay > 0` or `sensor_noise > 0`.
+2. **Tier 1 Environment & Reward Refinements (`env/accel_traffic_env.py`, `training/train_td3_accel.py`)**:
+   - Unified `get_city_obs` and reward reads via `RLCity.condition_perception()`.
+   - Updated delay/noise domain randomization (`progress < 0.35` added `(0.3, 0.40)`; `progress >= 0.35` added `(0.3, 0.45), (0.3, 0.50)`), rebalanced `ARCHETYPE_WEIGHTS` (`urban_stop_and_go: 0.10 -> 0.13`, `sinusoidal_wave: 0.11 -> 0.13`).
+   - Tightened string-stability wave deceleration/overshoot penalties (`-3.6 -> -4.5`, `+2.0` -> `-2.8` accel overshoot, tighter crest cap `max(0.15, a_f + 0.15)`), recovered urban low-speed energy efficiency and prevented low-speed surge overshooting.
+   - Added `--anchor-model` support to `train_td3_accel.py` (`SafePriorAnchorCallback(..., calm_actor=calm_actor_anchor)`).
+3. **Training Lineage & Hyperparameters**:
+   - `TD3_72_T12`: `--fine-tune models/TD3_71.zip --preserve-base --timesteps 80000 --lr 0.00008 --gradient-steps 2 --run-id TD3_72_T12 --seed 101 --obs-dim 6 --target-noise 0.10 --no-update-active`
+   - `TD3_73_T12`: `--fine-tune models/TD3_72_T12.zip --preserve-base --timesteps 70000 --lr 0.00008 --gradient-steps 2 --run-id TD3_73_T12 --seed 202 --obs-dim 6 --target-noise 0.10 --no-update-active`
+   - `_soup3_25_40_35`: Polyak blend `0.25 * TD3_70 + 0.40 * TD3_72_T12 + 0.35 * TD3_73_T12_24990_steps` + `calibrate_zero_drift()`
+   - **`TD3_74_T12` (Champion)**: `--fine-tune models/_soup3_25_40_35.zip --anchor-model models/TD3_71.zip --preserve-base --timesteps 55000 --lr 0.00006 --gradient-steps 2 --run-id TD3_74_T12 --seed 101 --obs-dim 6 --target-noise 0.10 --no-update-active` (equilibrium calibration verified `a(0) = +0.00000000 m/s^2`, post-training rollout reward `-96.9507`).
+
+### 2. Quantitative Evaluation (`TD3_74_T12` & Candidate Blends)
+
+| Metric | `TD3_71` (6D Base) | **`TD3_74_T12` (Champion)** | `_s74_72_60_40` | `_s74_72_71_65_20_15` |
+| :--- | :---: | :---: | :---: | :---: |
+| **Overall DII (`R-Decoup`)** | `92.99` (`1.000`) | **`93.40` (`0.999`)** | `92.37` (`1.000`) | `92.59` (`1.000`) |
+| **Cut-In `Peak s_f/X` / `T(s_f>X)` / `%`** | `1.02x / 2.0 s / 0.0%` | **`0.63x / 0.0 s / 0.0%`** | `0.60x / 0.0 s / 0.0%` | `0.63x / 0.0 s / 0.0%` |
+| **Sc. 2 Urban Energy / MinGap / Wave** | `3.319 kWh / 5.04 m / 0.99x` | **`1.817 kWh / 5.99 m / 0.96x`** | `2.030 kWh / 6.58 m / 0.97x` | `2.068 kWh / 6.21 m / 0.97x` |
+| **Sc. 4 Emergency MinGap** | `4.93 m` | **`4.94 m`** | `5.00 m` | `4.97 m` |
+| **Sc. 5 Sinusoidal Wave / Energy / Jerk** | `1.44x / 2.420 kWh / 0.27` | **`1.17x / 2.704 kWh / 0.33`** | `1.32x / 2.840 kWh / 0.39` | `1.16x / 2.873 kWh / 0.46` |
+| **Sc. 11 highD Energy / Wave / Flips/m** | `4.196 kWh / 0.48x / 3.14` | **`3.619 kWh / 0.50x / 6.21`** | `3.734 kWh / 0.61x / 6.29` | `3.615 kWh / 0.71x / 5.29` |
+| **Zhu 403 Col / Near-Crash** | `0 / 0` | **`0 / 0`** | `0 / 0` | `0 / 0` |
+| **Zhu 403 Mean Hw / \|Jerk\| / Speed%** | `1.559 s / 0.716 / 101.0%` | **`1.492 s / 0.939 / 101.1%`** | `1.484 s / 0.896 / 101.2%` | `1.472 s / 0.926 / 101.2%` |
+| **11-Sc Nominal Collisions** | `0 / 11` | **`0 / 11`** (`mean_jerk = 0.237`) | `0 / 11` | `0 / 11` |
+| **Pure-Delay Sweep (`0/100/200/300 ms, 0 cm`)** | `0 / 0 / 0 / 0` | **`0 / 0 / 0 / 0`** (`mg=3.33 m`) | `0 / 0 / 0 / 0` (`mg=3.51 m`) | `0 / 0 / 0 / 0` (`mg=4.32 m`) |
+| **Delay+Noise Sweep (`0/100ms-15cm/200ms-30cm/300ms-50cm`)** | `0 / 0 / 0 / 1 (93 steps)` | **`0 / 0 / 0 / 3 (6 steps)`** | `0 / 0 / 0 / 2 (4 steps)` | `0 / 0 / 0 / 3 (26 steps)` |
+
+- **Energy Benchmark (`main.py --energy --model models/TD3_74_T12.zip`)**: `RL Energy = 1.8167 kWh` vs `ACC = 3.3151 kWh` (-45.2%), `BCC = 1.7160 kWh`, `ACC+BCC = 1.8864 kWh`.
+- **Unit Tests**: `unittest discover -s tests -v` in WT12 passed **`48 / 48`** (`37.471 s`, exit code `0`).
+- **Emergent Behaviors & Trade-offs**: While keeping strictly 6 canonical inputs, `TD3_74_T12` cut Sc. 2 stop-and-go energy by 45.3% (`3.319 -> 1.817 kWh`), eliminated all cut-in `X`-envelope breaches (`T(s_f>X) = 0.0 s`), lowered Sc. 5 sinusoidal amplification from `1.44x -> 1.17x`, boosted DII to `93.40`, and kept `0 / 11` collisions across `0–200 ms / 30 cm` noise and `0–300 ms` pure delay (`3/11`, `6` total collision steps under `300 ms / 50 cm` heavy noise in Sc. 1/5/8). Note Sc. 5 does not attenuate below `1.00x` (`1.17x`) without Tier 3 lead-acceleration inputs, and `highD` flips/min rose from `3.14 -> 6.21`.
+
+---
+
+## Phase 38B: Track B (`TD3_76_T3`) — Tier 3 Architectural Upgrade (`obs_dim = 9`)
+
+**Date**: 2026-11-28 (verified 2026-12-12)  
+**Isolated Worktree**: `subagent-Tier-3-Architecture-Specialist-self-a918de2c` (branch `subagent-Tier-3-Architecture-Specialist-self-a918de2c`)  
+**TensorBoard Run ID**: `TD3_76_T3_1` (preceded by `TD3_73_T3_1`..`TD3_75_T3_1`; runner-up `TD3_77_T3_1`)  
+**Champion Model Path**: `models/TD3_76_T3.zip` (`models/TD3_76_T3_vecnormalize.pkl`, inside WT3)  
+**Observation Space**: `obs_dim = 9` (`OBS_MEANS_9D = 0`, `OBS_STDS_9D = [2.0, 10.0, 4.0, 10.0, 4.0, 0.5, 2.5, 3.0, 1.5]`)
+
+### 1. Code, Observation & Training Changes (Track B)
+1. **Causal Alpha-Beta Front Estimator (`simulation/rl_city.py`)**:
+   - Replaced finite-difference front derivative tracking in `RLCity.update_causal_front_deriv` with a causal alpha-beta tracker (`alpha = 0.48, beta = 0.11`) storing `(step_key, front_id, v_f_hat, dv_hat, est_af, est_dv_dot, cur_gap)` with jump reset on cut-in (`abs(front_gap - prev_gap) > 6.0`), leaving `City.get_perceived_car_states()` unchanged.
+2. **9D Tier 3 Observation Vector (`env/accel_traffic_env.py`)**:
+   - Features `0..5`: canonical 6D error coordinates (`front_rel_vel_9d = 0.60 * front_rel_vel + 0.40 * dv_hat`).
+   - Feature `6`: `a_front_est` clipped `[-6.0, 4.0]`.
+   - Feature `7`: `dv_dot_est` clipped `[-8.0, 8.0]`.
+   - Feature `8`: gated `smooth_rear_consensus` (strictly `0.0` during rear-receding steady cruise and `Sc. 6` trailing halt so `R-Decoup = 1.00`).
+   - Domain randomization (`progress >= 0.35`) expanded to `(0.3, 0.50)` noise; `ARCHETYPE_WEIGHTS` raised `urban_stop_and_go = 0.13`, `sinusoidal_wave = 0.15`; unit test `test_05_observation_space_6d_and_7d` in `tests/test_supervisory_fsm.py` extended to validate `obs_dim = 9`.
+3. **6D -> 9D Warm-Start Expansion & Tier 3 Calibration (`training/train_td3_accel.py`)**:
+   - Added `expand_td3_policy_weights()`, `load_expanded_vecnormalize()`, and `calibrate_tier3_prior()` (1000-step cosine LR `1e-3 -> 2e-4`).
+   - `TD3_73_T3`: `--fine-tune models/TD3_71.zip --preserve-base --timesteps 100000 --lr 0.00010 --gradient-steps 2 --run-id TD3_73_T3 --seed 101 --obs-dim 9 --target-noise 0.10 --no-update-active`
+   - **`TD3_76_T3` (Champion)**: `--fine-tune models/TD3_73_T3.zip --tier3-prior --preserve-base --timesteps 45000 --lr 0.00005 --gradient-steps 2 --run-id TD3_76_T3 --seed 101 --obs-dim 9 --target-noise 0.08 --no-update-active` (`noise_sigma = 0.06`, `warmup_until = 9000`, `n_updates = 18,284`, `ep_rew_mean = -2.49`, post-training reward `-50.4801`, `a(0) = +0.00000000 m/s^2`, 9D actor input RMS norms `[0.34923, 0.26878, 0.38742, 0.33923, 0.33603, 0.25223, 0.03158, 0.01785, 0.02168]`).
+
+### 2. Quantitative Evaluation (`TD3_76_T3` Champion vs `TD3_77_T3` Runner-Up)
+
+| Metric | `TD3_71` (6D) | **`TD3_76_T3` (9D Champion)** | `TD3_77_T3` (9D Runner-Up) |
+| :--- | :---: | :---: | :---: |
+| **Sc. 5 Sinusoidal Shockwave** | `1.44x` | **`0.97x` (`2.307 kWh`, `0.28 m/s^3`)** | `0.98x` (`2.474 kWh`, `0.32 m/s^3`) |
+| **Sc. 2 Urban Energy / MinGap** | `3.319 kWh / 5.04 m` | **`1.762 kWh / 5.77 m`** | `1.841 kWh / 6.01 m` |
+| **Sc. 2 Cut-In `s_f/X` / `T(s_f>X)`** | `1.42x / 10.3 s` | **`0.99x / 0.0 s`** | `1.00x / 0.6 s` |
+| **Overall DII (`R-Decoup` / `Flips/m`)** | `93.0` (`1.00` / `2.1`) | **`92.9` (`1.00` / `2.8`)** | `92.7` (`1.00` / `3.4`) |
+| **Cut-In Overall `Peak s_f/X` / `T(s_f>X)` / `%`** | `1.02x / 2.0 s / 0.0%` | **`0.66x / 0.0 s / 0.0%`** (`CIVI_X=0.000`) | `— / 0.0 s / 0.0%` |
+| **Sc. 11 highD Wave / Energy / Jerk** | `0.48x / 4.196 kWh / 0.13` | **`0.55x / 3.779 kWh / 0.10`** (`4.1 flips/m`) | `0.49x` |
+| **IDM Similarity (Gap-Matched / Default)** | `0.353 / 0.287` | **`0.381 / 0.309`** | `0.372 / —` |
+| **Zhu 403 Col / Near-Crash** | `0 / 0` | **`0 / 0`** | `0 / 0` |
+| **Zhu 403 Mean Hw / \|Jerk\| / Speed%** | `1.559 s / 0.716 / 101.0%` | **`1.602 s / 1.138 / 100.9%`** | `1.559 s / 1.117 / —` |
+| **11-Sc Nominal Collisions / Mean Jerk** | `0 / 11` / `0.24` | **`0 / 11` / `0.204 m/s^3`** | `0 / 11` / `0.21` |
+| **4-Tier Robustness (`0/100ms-15cm/200ms-30cm/300ms-50cm`)** | `0 / 0 / 0 / 1 (93 steps)` | **`0 / 0 / 0 / 0` (`0` steps)** | **`0 / 0 / 0 / 0` (`0` steps)** |
+| **Robustness Mean Jerk (`0/100/200/300 ms`)** | `0.24 / 0.59 / 0.90 / 1.37` | **`0.20 / 0.58 / 0.99 / 1.36 m/s^3`** | `0.21 / 0.65 / 1.02 / 1.34 m/s^3` |
+
+- **Unit Tests**: `unittest discover -s tests -v` inside WT3 passed **`48 / 48`** (`48.133 s`, exit code `0`).
+- **Emergent Behaviors & Trade-offs**: Adding causal `a_front_est` and `dv_dot_est` achieved true downstream string-stability attenuation (`Sc. 5 = 0.97x`, matching classical BCC while cutting Sc. 5 energy from `3.326 -> 2.307 kWh`), reduced Sc. 2 Urban stop-and-go energy to `1.762 kWh`, and achieved **0 collisions across all 48 robustness scenario runs including `300 ms / 50 cm` heavy noise** (`min_gap >= 1.90 m` in Sc. 5 and `>= 4.32 m` in Sc. 4/2/3/7/9). The main trade-off is higher empirical Zhu 403 jerk (`1.138 m/s^3`, vs `TD3_71` `0.716 m/s^3` and `TD3_74_T12` `0.939 m/s^3`) caused by phase-lead sensitivity to discrete `0.1 s` empirical NGSIM speed noise.
+
+---
+
+### Side-by-Side Recommendation: Track A (`TD3_74_T12`, 6D) vs. Track B (`TD3_76_T3`, 9D)
+- **Strict 6D Input Constraint (`obs_dim = 6`)**: Deploy **`TD3_74_T12.zip`** — highest DII (`93.40`), smoother Zhu 403 jerk (`0.939 m/s^3`), `45.3%` urban energy drop (`1.817 kWh`), `0` collisions through `200 ms / 30 cm` noise and `300 ms` pure delay.
+- **Unrestricted Architecture (`obs_dim = 9`)**: Deploy **`TD3_76_T3.zip`** — true `0.97x` sinusoidal wave attenuation (`<= 1.00x`), lowest urban energy (`1.762 kWh`), highest IDM similarity (`0.381`), and `0 / 11` collisions even under `300 ms / 50 cm` heavy noise, trading off slightly higher Zhu 403 jerk (`1.138 m/s^3`).
+- *(Integrated into `main` on 2026-12-12: [rl_city.py](file:///C:/Users/aryaa/OneDrive/Desktop/Projects/Journal%20Paper/Dynamic-Integration-of-Bilateral-and-Adaptive-Cruise-Control/simulation/rl_city.py), [accel_traffic_env.py](file:///C:/Users/aryaa/OneDrive/Desktop/Projects/Journal%20Paper/Dynamic-Integration-of-Bilateral-and-Adaptive-Cruise-Control/env/accel_traffic_env.py), [train_td3_accel.py](file:///C:/Users/aryaa/OneDrive/Desktop/Projects/Journal%20Paper/Dynamic-Integration-of-Bilateral-and-Adaptive-Cruise-Control/training/train_td3_accel.py), and [test_supervisory_fsm.py](file:///C:/Users/aryaa/OneDrive/Desktop/Projects/Journal%20Paper/Dynamic-Integration-of-Bilateral-and-Adaptive-Cruise-Control/tests/test_supervisory_fsm.py) dispatch cleanly on `obs_dim` so both `models/TD3_74_T12.zip` (`6D`) and `models/TD3_76_T3.zip` (`9D`, promoted default `td3_accel_agent.zip`) run directly from `main`; verified `48 / 48` unit tests passing in `main` and exact metric parity for both champions.)*
+
+

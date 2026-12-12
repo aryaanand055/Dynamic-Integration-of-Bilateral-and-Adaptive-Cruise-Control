@@ -27,6 +27,14 @@ class AccelTrafficEnv(VecEnv):
     OBS_MEANS_7D = np.zeros(7, dtype=np.float32)
     OBS_STDS_7D  = np.array([5.0, 2.0, 10.0, 4.0, 10.0, 4.0, 0.5], dtype=np.float32)
 
+    # 9D Tier-3 Causal + Smooth Bilateral Observation Constants
+    # Features 0..5: Canonical 6D error-state coordinates
+    # Feature 6: Causal front-car acceleration estimate a_front_est ([-6.0, 4.0] m/s^2)
+    # Feature 7: Causal closing-rate derivative dv_dot_est ([-8.0, 8.0] m/s^2)
+    # Feature 8: Gated symmetric rear-consensus signal ([-4.0, 4.0] m/s, 0.0 on rear drop/brake)
+    OBS_MEANS_9D = np.zeros(9, dtype=np.float32)
+    OBS_STDS_9D  = np.array([2.0, 10.0, 4.0, 10.0, 4.0, 0.5, 2.5, 3.0, 1.5], dtype=np.float32)
+
     @staticmethod
     def _compute_x_env(ego_v, front_v, back_v, reaction_time, car_length=4.0, min_a=-5.0, min_gap=2.0):
         """Instantaneous kinematic cut-in envelope X = G_front_min + Le + G_rear_min (matching cut_in_metrics.py)."""
@@ -166,13 +174,13 @@ class AccelTrafficEnv(VecEnv):
         if progress < 0.35:
             tier_pairs = [
                 (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0),
-                (0.1, 0.05), (0.1, 0.10), (0.2, 0.15),
+                (0.1, 0.05), (0.1, 0.10), (0.2, 0.15), (0.3, 0.40),
             ]
         else:
             tier_pairs = [
                 (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0),
                 (0.1, 0.10), (0.1, 0.15), (0.2, 0.25), (0.2, 0.25),
-                (0.3, 0.40), (0.3, 0.40),
+                (0.3, 0.40), (0.3, 0.45), (0.3, 0.50),
             ]
         sel_delay, sel_noise = tier_pairs[int(rng.integers(0, len(tier_pairs)))]
 
@@ -375,19 +383,19 @@ class AccelTrafficEnv(VecEnv):
     ]
 
     ARCHETYPE_WEIGHTS = np.array([
-        0.04,  # steady_cruise
-        0.10,  # urban_stop_and_go
+        0.03,  # steady_cruise
+        0.13,  # urban_stop_and_go
         0.07,  # full_stop_queue
         0.11,  # lead_emergency_braking
-        0.11,  # sinusoidal_wave
+        0.13,  # sinusoidal_wave
         0.08,  # lead_cut_in
         0.09,  # lead_cut_out
         0.06,  # aggressive_tailgater
-        0.05,  # speed_drop_recovery
+        0.04,  # speed_drop_recovery
         0.07,  # mixed_idm_traffic
-        0.09,  # highway_empirical_highd
-        0.06,  # ngsim_human_train
-        0.07,  # internal_rupture
+        0.08,  # highway_empirical_highd
+        0.05,  # ngsim_human_train
+        0.06,  # internal_rupture
     ], dtype=np.float64)
 
     def reset(self, scenario_archetype=None):
@@ -749,15 +757,25 @@ class AccelTrafficEnv(VecEnv):
                 
             front_car = min(cars_same_road, key=gap_to, default=None) if cars_same_road else None
             back_car = min(cars_same_road, key=gap_from, default=None) if cars_same_road else None
-            
+            back_eff = back_car if (back_car and back_car != lead_car and not getattr(back_car, 'has_exited', False)) else None
+            city._obs_dim = obs_dim
+
+            if obs_dim != 9:
+                ego_vel, front_gap_raw, front_vel, _, back_gap_cond, back_vel_cond = RLCity.condition_perception(
+                    city, car, car_idx, front_car, back_eff, perceived_states, road_length, step_key, dt_sim, v_des_fallback=v_des
+                )
+
             min_dis = getattr(city, 'min_dis', 6.0)
             reaction_time = getattr(city, 'reaction_time', 0.8)
             desired_gap = min_dis + ego_vel * reaction_time
 
             if front_car:
-                front_idx = cars.index(front_car)
-                front_pos, front_vel = perceived_states[front_idx]
-                front_gap = City.ring_gap(ego_pos, front_pos, front_car.length, road_length)
+                if obs_dim == 9:
+                    front_idx = cars.index(front_car)
+                    front_pos, front_vel = perceived_states[front_idx]
+                    front_gap = City.ring_gap(ego_pos, front_pos, front_car.length, road_length)
+                else:
+                    front_gap = front_gap_raw
                 front_rel_vel = front_vel - ego_vel
             else:
                 front_gap = MAX_RADAR_RANGE
@@ -775,12 +793,20 @@ class AccelTrafficEnv(VecEnv):
             rel_gap_ratio_err = float(np.clip(raw_gap_err / max(effective_desired_gap, 1.0), -1.0, 2.0))
             
             # Bilateral Rear Car Sensing with Clean Decoupling:
-            desired_back_gap = min_dis + (perceived_states[cars.index(back_car)][1] if back_car else ego_vel) * reaction_time
+            if obs_dim == 9:
+                desired_back_gap = min_dis + (perceived_states[cars.index(back_car)][1] if back_car else ego_vel) * reaction_time
+            else:
+                desired_back_gap = min_dis + (back_vel_cond if back_eff else ego_vel) * reaction_time
             is_rear_decoupled = True
-            if back_car and back_car != lead_car and not getattr(back_car, 'has_exited', False):
-                back_idx = cars.index(back_car)
-                back_pos, back_vel = perceived_states[back_idx]
-                back_gap_raw = City.ring_gap(back_pos, ego_pos, car.length, road_length)
+            is_rear_halted = False
+            if back_eff:
+                if obs_dim == 9:
+                    back_idx = cars.index(back_car)
+                    back_pos, back_vel = perceived_states[back_idx]
+                    back_gap_raw = City.ring_gap(back_pos, ego_pos, car.length, road_length)
+                else:
+                    back_vel = back_vel_cond
+                    back_gap_raw = back_gap_cond
                 # Clean Decoupling: if rear car has halted or dropped far back, decouple to pure ACC following
                 is_rear_halted = (back_vel < 2.0 and ego_vel > 4.5)
                 is_rear_decoupled = (back_gap_raw > 45.0) or is_rear_halted
@@ -791,6 +817,7 @@ class AccelTrafficEnv(VecEnv):
                     back_gap = desired_back_gap
                     back_rel_vel = 0.0
             else:
+                back_vel = ego_vel
                 back_gap_raw = desired_back_gap
                 back_gap = desired_back_gap
                 back_rel_vel = 0.0
@@ -836,6 +863,57 @@ class AccelTrafficEnv(VecEnv):
                 vel_err = float(np.clip(ego_vel - effective_v_des, -10.0, 10.0))
                 raw = np.array([vel_err, ego_accel, front_gap_err, front_rel_vel, back_gap_err, back_rel_vel, rel_gap_ratio_err], dtype=np.float32)
                 obs_array[obs_idx] = (raw - cls.OBS_MEANS_7D) / (cls.OBS_STDS_7D + 1e-8)
+            elif obs_dim == 9:
+                # Tier 3 9D Observation: Canonical 6D + causal a_front_est + dv_dot_est + gated smooth rear consensus
+                if front_car and front_gap < MAX_RADAR_RANGE:
+                    a_front_est, dv_dot_est = RLCity.update_causal_front_deriv(
+                        car, front_car, front_vel, front_rel_vel, step_key, dt_sim, front_gap=front_gap, use_alpha_beta=True
+                    )
+                    deriv_state = getattr(car, '_vel_deriv_state', None)
+                    dv_hat = deriv_state[3] if deriv_state is not None else front_rel_vel
+                    front_rel_vel_9d = float(0.60 * front_rel_vel + 0.40 * dv_hat)
+                else:
+                    a_front_est = 0.0
+                    dv_dot_est = 0.0
+                    front_rel_vel_9d = front_rel_vel
+
+                smooth_rear_consensus = 0.0
+                has_upstream_wave = (abs(a_front_est) >= 0.12) or (abs(front_rel_vel) >= 0.15) or (abs(raw_gap_err) >= 0.8)
+                is_rear_receding_steady = (back_vel < ego_vel) and not has_upstream_wave
+                if (
+                    back_car is not None
+                    and back_car != lead_car
+                    and not getattr(back_car, 'has_exited', False)
+                    and not is_rear_halted
+                    and not is_rear_receding_steady
+                    and back_gap_raw <= 32.0
+                    and abs(back_vel - ego_vel) <= 1.5
+                    and abs(back_gap_raw - desired_back_gap) <= 6.0
+                    and front_car is not None
+                    and front_vel >= 3.0
+                    and front_gap >= 0.82 * effective_desired_gap
+                    and front_rel_vel >= -0.8
+                ):
+                    w_bg = float(np.clip((32.0 - back_gap_raw) / 6.0, 0.0, 1.0))
+                    w_bg_err = float(np.clip((6.0 - abs(back_gap_raw - desired_back_gap)) / 2.0, 0.0, 1.0))
+                    w_bv = float(np.clip((1.5 - abs(back_vel - ego_vel)) / 0.4, 0.0, 1.0))
+                    w_fg = float(np.clip((front_gap - 0.82 * effective_desired_gap) / max(0.18 * effective_desired_gap, 0.5), 0.0, 1.0))
+                    w_fv = float(np.clip((front_rel_vel + 0.8) / 0.3, 0.0, 1.0))
+                    w_smooth_rear = w_bg * w_bg_err * w_bv * w_fg * w_fv
+                    smooth_rear_consensus = float(w_smooth_rear * np.clip(back_vel - ego_vel, -4.0, 4.0))
+
+                raw = np.array([
+                    ego_accel,
+                    front_gap_err,
+                    front_rel_vel_9d,
+                    back_gap_err,
+                    back_rel_vel,
+                    rel_gap_ratio_err,
+                    float(np.clip(a_front_est, -6.0, 4.0)),
+                    float(np.clip(dv_dot_est, -8.0, 8.0)),
+                    smooth_rear_consensus,
+                ], dtype=np.float32)
+                obs_array[obs_idx] = (raw - cls.OBS_MEANS_9D) / (cls.OBS_STDS_9D + 1e-8)
             else:
                 # Canonical 6D Modular FSM observation:
                 raw = np.array([ego_accel, front_gap_err, front_rel_vel, back_gap_err, back_rel_vel, rel_gap_ratio_err], dtype=np.float32)
@@ -996,12 +1074,20 @@ class AccelTrafficEnv(VecEnv):
                 if w_string > 0.0:
                     if front_car.acceleration < -0.15:
                         target_decel = front_car.acceleration
-                        if car.acceleration < target_decel - 0.15:
-                            r_string -= w_string * 3.6 * min(((target_decel - 0.15 - car.acceleration) / 0.7) ** 2, 3.0)
+                        if car.acceleration < target_decel - 0.10:
+                            r_string -= w_string * 4.5 * min(((target_decel - 0.10 - car.acceleration) / 0.65) ** 2, 3.0)
                         elif abs(car.acceleration - target_decel) <= 0.35:
                             r_string += w_string * 2.0 * np.exp(- ((car.acceleration - target_decel) / 0.35) ** 2)
-                    elif front_car.acceleration > 0.15 and front_gap <= 1.25 * desired_gap and car.acceleration > front_car.acceleration + 0.20:
-                        r_string -= w_string * 2.0 * min(((car.acceleration - front_car.acceleration - 0.20) / 0.7) ** 2, 2.5)
+                    elif front_car.acceleration > 0.15 and front_gap <= 1.75 * desired_gap and car.acceleration > front_car.acceleration + 0.15:
+                        r_string -= w_string * 2.8 * min(((car.acceleration - front_car.acceleration - 0.15) / 0.65) ** 2, 2.5)
+                    elif front_car.acceleration > 0.25 and 0.90 * desired_gap <= front_gap <= 1.75 * desired_gap:
+                        r_string += w_string * 1.6 * np.exp(- ((car.acceleration - front_car.acceleration) / 0.45) ** 2)
+                    if front_car.acceleration <= 0.10 and front_gap <= 1.75 * desired_gap and v_rel_f <= 2.5:
+                        crest_cap = max(0.15, front_car.acceleration + 0.15)
+                        if car.acceleration > crest_cap:
+                            r_string -= w_string * 3.0 * min(((car.acceleration - crest_cap) / 0.65) ** 2, 2.5)
+                    if front_car.acceleration <= 0.0 and v_rel_f <= 0.5 and front_gap <= 1.75 * desired_gap and car.acceleration > 0.0:
+                        r_string -= w_string * 2.8 * min((car.acceleration / 0.50) ** 2, 2.5)
                 
             # Anti-Panic Braking: penalize harsh braking ONLY when headway is safe AND NOT closing in!
             r_panic_brake = 0.0
@@ -1009,12 +1095,16 @@ class AccelTrafficEnv(VecEnv):
                 r_panic_brake = -3.5 * min(((-car.acceleration - 1.8) / 1.5) ** 2, 4.0)
                 
             # === 4. SPEED TRACKING, CUT-IN ENVELOPE & EQUILIBRIUM PROGRESS ===
-            # Allow capped catch-up overspeed starting continuously at h > 1.35s
+            # Allow capped catch-up overspeed starting continuously at h > 1.35s (fade out at decelerating wave crests)
+            gap_ratio_cur = (front_gap / max(desired_gap, 1.0)) if front_car else 1.0
             if front_car:
-                w_catchup = float(np.clip((h - 1.35) / 0.65, 0.0, 1.0)) if ttc > 3.5 else 0.0
+                w_crest_ok = float(np.clip((front_car.acceleration + 0.45) / 0.45, 0.0, 1.0)) if gap_ratio_cur <= 1.85 else 1.0
+                w_catchup = (float(np.clip((h - 1.35) / 0.65, 0.0, 1.0)) * w_crest_ok) if ttc > 3.5 else 0.0
+                urban_catchup_scale = min(1.0, car.velocity / 12.0) if front_gap <= 1.65 * desired_gap else 1.0
                 base_v = min(v_des, front_car.velocity)
-                target_v = min(self.sim_params.get('max_v', 30.0), base_v + 3.0 * w_catchup)
+                target_v = min(self.sim_params.get('max_v', 30.0), base_v + 3.0 * w_catchup * urban_catchup_scale)
             else:
+                w_crest_ok = 1.0
                 target_v = v_des
                 
             v_err = (car.velocity - target_v) / max(target_v, 1.0)
@@ -1034,18 +1124,20 @@ class AccelTrafficEnv(VecEnv):
             r_cut_in_x = 0.0
             r_lag = 0.0
             r_catchup = 0.0
-            gap_ratio_cur = (front_gap / max(desired_gap, 1.0)) if front_car else 1.0
             if front_car and ttc > 3.5 and front_gap > 0.88 * x_env:
                 r_cut_in_x = -3.8 * min(3.5, ((front_gap - 0.88 * x_env) / 9.0) ** 2)
                 if car.acceleration < 0.0:
                     r_cut_in_x -= 4.0 * min(abs(car.acceleration), 3.0)
             if front_car and (h > 1.40 or gap_ratio_cur > 1.35) and ttc > 3.5:
-                r_hw_catchup = -1.5 * (min(1.0, max((h - 1.40) / 1.20, (gap_ratio_cur - 1.35) / 0.65)) ** 2)
-                # Continuous smooth eco-acceleration reward toward gap closure
+                r_hw_catchup = -1.5 * w_crest_ok * (min(1.0, max((h - 1.40) / 1.20, (gap_ratio_cur - 1.35) / 0.65)) ** 2)
+                # Suppress catch-up throttle bonus when already closing fast (v_rel_f < -0.4) unless gap is very wide (> 1.85 * desired)
+                w_close_ok = 1.0 if gap_ratio_cur > 1.85 else float(np.clip((v_rel_f + 0.9) / 0.9, 0.0, 1.0))
+                w_cu_eff = w_crest_ok * w_close_ok
+                # Continuous smooth eco-acceleration reward toward gap closure (suppressed at decelerating wave crests / active closing)
                 if car.acceleration > 0.0:
-                    r_catchup = 3.5 * np.exp(- ((car.acceleration - 1.25) / 0.70) ** 2)
-                elif car.acceleration <= -0.05:
-                    r_catchup = -3.5 * min(abs(car.acceleration), 3.0)
+                    r_catchup = w_cu_eff * 3.5 * np.exp(- ((car.acceleration - 1.25) / 0.70) ** 2)
+                elif car.acceleration <= -0.05 and w_cu_eff > 0.5:
+                    r_catchup = -3.5 * w_cu_eff * min(abs(car.acceleration), 3.0)
             elif e_f > 0.15 and v_rel_f >= -0.2:
                 r_lag = -1.2 * min(e_f - 0.15, 2.5)
             
@@ -1233,12 +1325,16 @@ class AccelTrafficEnv(VecEnv):
                 
                 # Continuous Energy Taper aligned between 1.25s and 1.75s so eco smooths without risking X breach
                 w_energy = float(np.clip((1.75 - h) / (1.75 - 1.25), 0.0, 1.0))
+                is_slow_surge = (car.velocity < 12.0 and car.acceleration > 0.95 and front_gap <= 0.88 * x_env and not is_tailgated_evasion)
+                w_energy_eff = max(w_energy, 0.80) if is_slow_surge else w_energy
                 
                 # Quadratic traction power penalty (flattens loss landscape, enforces gliding):
-                r_energy = w_energy * (-0.38 * p_norm - 0.28 * (p_norm ** 2))
+                r_energy = w_energy_eff * (-0.38 * p_norm - 0.28 * (p_norm ** 2))
 
-                # Non-emergency positive acceleration cap (suppress unnecessary high-acceleration surges)
-                if not (is_launching or is_catching_up or is_tailgated_evasion) and car.acceleration > 1.3:
+                # Non-emergency positive acceleration cap (suppress unnecessary high-acceleration surges, including urban low-speed stop-and-go)
+                if is_slow_surge:
+                    r_eco_accel = w_energy_eff * (-1.45 * (((car.acceleration - 0.95) / 0.55) ** 2))
+                elif not (is_launching or is_catching_up or is_tailgated_evasion) and car.acceleration > 1.3:
                     r_eco_accel = w_energy * (-1.0 * (((car.acceleration - 1.3) / 0.7) ** 2))
 
             # === 9. ECO-COASTING / GLIDE REGULATION ===
