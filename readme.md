@@ -23,9 +23,9 @@ $$a = k_d (s_{\text{front}} - s_{\text{des}}) + iF \cdot k_d (s_{\text{des}} - s
 While the analytical integration factor ($iF$) successfully demonstrated congestion mitigation and rear-disturbance attenuation, classical linear gain models ($k_d, k_v, k_c$) remain constrained by:
 1. **Fixed Gain Heuristics**: Inability to dynamically adjust control stiffness across wide operational ranges (e.g. from 90 km/h highway cruising down to zero-velocity stop-and-go queue packing).
 2. **Lack of Predictive Adaptation**: Classical PID-style gains react only to instantaneous state errors rather than learning long-horizon optimal policies.
-3. **Standstill Discontinuities**: Requiring programmatic rule-based heuristic overrides for drive-off launching and auto-hold braking.
+3. **Standstill Discontinuities**: Requiring programmatic rule-based heuristic overrides for drive-off launching and auto-hold braking. (The RL controller below reduces but does not remove these: it still uses a rule-based standstill hold and low-speed taper, see Section 5.2.1.)
 
-This repository extends the published work by replacing static gain equations with a **Decentralized Multi-Agent Twin Delayed Deep Deterministic Policy Gradient (TD3)** neural network controller. The RL agent directly actuates continuous longitudinal acceleration without any programmatic heuristic overrides, achieving higher string stability, natural human intuitiveness, and robust cut-in resistance under perception delays and sensor noise.
+This repository extends the published work by replacing static gain equations with a **Decentralized Multi-Agent Twin Delayed Deep Deterministic Policy Gradient (TD3)** neural network controller. The RL agent outputs a continuous longitudinal acceleration command while car-following. That command is **not applied raw**: `simulation/rl_city.py` wraps the policy in a rule-based supervisory layer (free-cruise state machine, command deadzone and low-pass filter, jerk limiting, low-speed taper and standstill hold, and an emergency-braking (AEB) floor under degraded perception; see [Section 5.2.1](#521-supervisory-safety-layer-around-the-rl-policy)). The ACC, BCC and ACC+BCC baselines currently run **without** this layer, so RL-vs-baseline comparisons in Section 7 compare "policy + supervisor" against bare classical control laws.
 
 ---
 
@@ -42,7 +42,7 @@ Dynamic-Integration-of-Bilateral-and-Adaptive-Cruise-Control/
 │   ├── road.py            # Circular highway boundary definitions
 │   ├── city.py            # Simulation manager for ACC, BCC, ACC+BCC, and perception delay/noise
 │   ├── supervisor.py      # Finite-State Machine (FSM) supervisor: FREE_CRUISE vs CAR_FOLLOWING
-│   ├── rl_city.py         # Subclass integrating direct RL acceleration actuation (zero heuristics)
+│   ├── rl_city.py         # RL actuation inside a supervisory layer (FSM, command filter, jerk limit, standstill hold, AEB)
 │   └── config.py          # Centralized path discovery and default simulation constants
 │
 ├── env/                    # Reinforcement Learning Gym environment
@@ -69,7 +69,7 @@ Dynamic-Integration-of-Bilateral-and-Adaptive-Cruise-Control/
 │   ├── run_headless.py           # Multi-model 4-way headless comparison runner
 │   └── get_energy.py             # Quantitative kWh traction energy consumption analysis
 │
-├── tests/                  # Verification and diagnostic test suites (42 automated unit tests)
+├── tests/                  # Verification and diagnostic test suites (48 unittest cases + plotting/diagnostic scripts)
 │   ├── __init__.py
 │   ├── test_supervisory_fsm.py                 # FSM supervisor, hysteresis, open-road cruise & 6D/7D tests
 │   ├── test_scenario_domain_randomization.py   # SBDR 11 archetypes, cut-in/out & tailgater tests
@@ -78,7 +78,7 @@ Dynamic-Integration-of-Bilateral-and-Adaptive-Cruise-Control/
 │   ├── test_gui_intuitiveness.py               # GUI Treeview, criteria checks & live HUD tiles tests
 │   ├── test_reckless_driver_color.py           # Human car color coding & scenario initialization tests
 │   ├── test_driver_intuitiveness.py            # DII 5-pillar mathematical unit tests
-│   ├── test_stop_and_resume.py                 # 15-vehicle stop-and-resume zero-heuristic test
+│   ├── test_stop_and_resume.py                 # 15-vehicle stop-and-resume test (RL policy + supervisory layer)
 │   ├── test_leader_stop_plot.py                # Emergency braking and shockwave propagation test
 │   └── test_diagnostics.py                     # Rapid scenario sanity checks across speed presets
 │
@@ -95,6 +95,9 @@ Dynamic-Integration-of-Bilateral-and-Adaptive-Cruise-Control/
 ├── docs/                   # Formal technical specifications and experiment logs
 │   ├── l_training_log.md         # Comprehensive history of all 23 training phases and metrics
 │   ├── reward_functions_log.md   # Mathematical specification of all 24 reward components
+│   ├── track_A_report.md / track_B_report.md # Candidate comparisons for the 6-D and 9-D champions
+│   ├── readme_results.md         # Machine-generated results tables (scripts/generate_readme_results.py)
+│   ├── readme_results.json       # Raw numbers behind readme_results.md
 │   └── INSTRUCTIONS.md           # Operational instructions and setup guide
 │
 ├── logs/                   # Execution logs, benchmark dumps, and telemetry datasets
@@ -103,18 +106,28 @@ Dynamic-Integration-of-Bilateral-and-Adaptive-Cruise-Control/
 │   ├── reward_breakdown_log.txt  # Human-readable step-by-step reward runtime log
 │   └── reward_telemetry.csv      # Complete 3,000+ sample CSV telemetry dataset
 │
-├── plots/                  # Publication-ready figures, comparison plots, and trajectory charts
-│   ├── cut_in_vulnerability.png  # Peak s_f/X ratio and CIVI_X across all 11 scenarios
-│   ├── dii_comparison.png        # Overall DII and 5-component breakdown comparison
-│   ├── idm_comparison.png        # IDM acceleration RMSE and headway Wasserstein-1 distance
-│   ├── analytics_plot.png
-│   ├── energy_consumption.png
-│   └── leader_stop_restart_comparison.png
+├── plots/                  # Figures regenerated by scripts/generate_readme_results.py (see Section 7)
+│   ├── *_track_a.png             # Figures for Track A (models/TD3_74_T12.zip, 6-D obs)
+│   ├── *_track_b.png             # Figures for Track B (models/TD3_76_T3.zip, 9-D obs)
+│   ├── cut_in_vulnerability.png  # Peak s_f/X ratio and CIVI_X across all 11 scenarios (Track B copy)
+│   ├── dii_comparison.png        # Per-scenario DII and component breakdown (Track B copy)
+│   ├── idm_comparison.png        # Acceleration RMSE vs. both IDM references (Track B copy)
+│   ├── leader_stop_restart_comparison.png # Leader stop / restart, 4 controllers (Track B copy)
+│   ├── simulation_results.png    # 4-controller headless run on data.csv (Track B copy)
+│   ├── energy_consumption.png    # Energy of the same headless run (Track B copy)
+│   └── analytics_plot.png        # Training-env rollout analytics (Track A copy; 6-D only)
 │
-├── models/                 # Saved policy checkpoints and neural network weights
-│   ├── td3_accel_agent.zip       # Active TD3 policy weights (TD3_49)
-│   ├── td3_accel_agent_vecnormalize.pkl # Running normalization statistics
-│   └── checkpoints/              # Periodic intermediate training checkpoints
+├── models/                 # Saved policy checkpoints (TD3_<run>.zip + _vecnormalize.pkl, benchmark JSONs)
+│   ├── TD3_74_T12.zip            # Track A champion (6-D observation)
+│   └── TD3_76_T3.zip             # Track B champion (9-D observation)
+│
+├── scripts/                # Benchmark utilities
+│   ├── generate_readme_results.py # Regenerates every Section 7 table and every plots/ figure
+│   ├── benchmark_td3_69.py        # NGSIM 403-event + 11-scenario benchmark of one checkpoint
+│   └── evaluate_sensor_robustness.py # Delay/noise sweep of one checkpoint
+│
+├── td3_accel_agent.zip     # Default policy used by main.py / GUI (a copy of models/TD3_76_T3.zip)
+├── td3_accel_agent_vecnormalize.pkl # Its VecNormalize statistics (reward normalization only; obs are not normalized)
 │
 ├── main.py                 # Single unified CLI / GUI entrypoint
 ├── requirements.txt        # Pinned Python package dependencies
@@ -150,7 +163,7 @@ All project tasks can be executed via the unified `main.py` entrypoint from the 
 | `python main.py` or `python main.py --gui` | Launch interactive Tkinter 4-model engineering dashboard |
 | `python main.py --eval` | Run official 11 operational scenario benchmarks (supports `--delay`, `--noise`) |
 | `python main.py --intuitiveness` | Run Driver Intuitiveness & IDM reference suite (supports `--delay`, `--noise`) |
-| `python main.py --test` | Run automated verification test suite across all 29 tests |
+| `python main.py --test` | Run the automated verification test suite (48 unittest cases) |
 | `python main.py --train` | Train decentralized TD3 direct acceleration policy |
 | `python main.py --headless` | Run headless multi-model comparison simulation |
 | `python main.py --energy` | Run quantitative kWh energy consumption analysis |
@@ -186,7 +199,7 @@ $$\mathbf{o}_i = \left[ a_{\text{ego}}, \, e_{s,f}, \, \Delta v_f, \, e_{s,b}, \
 | **4** | `back_rel_vel` | $\Delta v_b$ | $\mu = 0.0, \sigma = 4.0\text{ m/s}$ | Unbounded | Rear relative velocity: $v_{\text{rear}} - v_{\text{ego}}$ |
 | **5** | `rel_gap_ratio_err` | $\tilde{e}_{s,f}$ | $\mu = 0.0, \sigma = 0.5$ | $[-1.0, +1.0]$ | Dimensionless headway error ratio: $\frac{s_{\text{front}} - s_{\text{des,eff}}}{\max(s_{\text{des,eff}}, 1.0)}$ |
 
-*(Note: The environment also maintains seamless backward compatibility with legacy 7-dimensional models containing target speed error $e_v$ via dynamic auto-detection).*
+*(Note: The environment also maintains seamless backward compatibility with legacy 7-dimensional models containing target speed error $e_v$ via dynamic auto-detection). The Track B champion (`models/TD3_76_T3.zip`, also the default `td3_accel_agent.zip`) uses a **9-D** observation: the 6 features above plus an alpha-beta estimate of the front car's acceleration, the closing-rate derivative, and a gated rear-consensus term (see `docs/track_B_report.md`). The Track A champion (`models/TD3_74_T12.zip`) uses the 6-D vector.*
 
 #### Key Observation Coordinate Properties:
 1. **Error-State Dynamic Coordinates**: At steady-state equilibrium cruising ($v = v_{\text{des}}, s_{\text{front}} = s_{\text{des}}, a = 0$), **all 7 features are identically 0.0**. This establishes an analytical zero-equilibrium attractor at the origin, eliminating drift.
@@ -206,6 +219,19 @@ $$\mathbf{o}_i = \left[ a_{\text{ego}}, \, e_{s,f}, \, \Delta v_f, \, e_{s,b}, \
 * **Automotive Auto-Hold Invariant**: When a vehicle reaches standstill ($v \le 10^{-4}\text{ m/s}$) with $a \le 0$, the physical brake hold takes over:
   $$a = 0.00\text{ m/s}^2, \quad \text{displacement} = 0.00\text{ m}$$
   This prevents unphysical backward rollback drift during stop-and-go jams.
+
+#### 5.2.1 Supervisory Safety Layer Around the RL Policy
+
+The policy output is not sent to the vehicle unmodified. In every evaluation and in the GUI, `RLCity.driver_decision()` (`simulation/rl_city.py`) applies the following rule-based layer to each RL-controlled car, each step:
+
+1. **Mode selection (FSM).** In `FREE_CRUISE` (no car within ~70 m) the policy is ignored and `VehicleSupervisor` tracks $v_{\text{des}}$. The policy acts only in `CAR_FOLLOWING`.
+2. **Command conditioning.** The command is clipped to $[\text{min\_a}, \text{max\_a}]$, passed through a soft deadzone of $\pm 0.03\text{ m/s}^2$, then low-pass filtered ($a \leftarrow \alpha\,u + (1-\alpha)\,a_{\text{prev}}$, $\alpha = 0.28$ in calm driving rising to $1.0$, i.e. no filtering, when TTC is short, the policy brakes hard, or the lead car brakes hard nearby).
+3. **Emergency braking (AEB) floor.** When perception is degraded (`sensor_delay > 0` or `sensor_noise > 0`) and the model is 6-D, a predictive TTC / stopping-distance check can override the command with a harder braking value. Under nominal perception, and for 9-D models, this floor is inactive. An emergency flag (TTC < 3.4 s, small delay-bounded gap, or hard lead braking within range) is still computed in all cases and raises the jerk limit for braking.
+4. **Jerk limiting.** 3 m/s³ normally, 25 m/s³ when braking in an emergency or under AEB (the classical controllers use a fixed 5 m/s³).
+5. **Low-speed taper and standstill hold.** Below 0.6 m/s, deceleration is capped at $\max(0.12, 1.5v)$ (except in emergencies). When the car is stopped (or both it and its leader are below 0.02 m/s) acceleration and speed are forced to zero.
+6. **Perception conditioning (6-D models, noisy perception only).** An alpha-beta filter smooths the perceived gap and speeds before the supervisor uses them.
+
+The **ACC, BCC and ACC+BCC baselines (`simulation/city.py`) currently get none of these steps**, only clipping and the 5 m/s³ jerk limit. Results in Section 7 therefore compare "TD3 policy + supervisory layer" against bare classical control laws. A like-for-like comparison would put the same layer around the baselines, or report the policy without it.
 
 ---
 
@@ -555,46 +581,134 @@ The framework provides 11 curated, non-redundant operational scenarios evaluatin
 
 ## 7. Quantitative Benchmark Results
 
-Evaluated across all 11 curated operational benchmarks (`models/td3_accel_agent.zip`):
+All numbers in this section were regenerated on 2026-12-15 by `scripts/generate_readme_results.py` from two checkpoints:
 
-### Overall 11-Scenario Driver Intuitiveness Index (DII) Summary:
-| Controller | DII (0–100) | C1 Approp | C2 Smooth | C3 Calm | C4 Comfort | R-Decoup | RMS Jerk | Flips/min | Wave Ratio | Min Gap | Collisions |
+* **RL A** = Track A champion `models/TD3_74_T12.zip` (6-D observation).
+* **RL B** = Track B champion `models/TD3_76_T3.zip` (9-D observation; the root `td3_accel_agent.zip` is a byte-identical copy).
+* ACC, BCC, ACC+BCC and the IDM references do not depend on the RL model (taken from the `TD3_76_T3` run).
+
+RL rows include the supervisory layer of [Section 5.2.1](#521-supervisory-safety-layer-around-the-rl-policy); the classical baselines run without it. The full machine-generated tables, with the exact sources and definitions, are in [`docs/readme_results.md`](docs/readme_results.md); raw numbers are in `docs/readme_results.json`. To regenerate (also accepts several seeds per track and then reports mean ± std):
+
+```bash
+.venv\Scripts\python.exe scripts/generate_readme_results.py --track-a models/TD3_74_T12.zip --track-b models/TD3_76_T3.zip
+```
+
+Earlier versions of this README reported TD3_49-era numbers (e.g. RL DII 81.5, 52.4 flips/min, plots from TD3_71); those have been removed. Note that the regenerated baselines differ from the old table in one important way: **ACC now has 8 collision steps (min gap −1.67 m) in `urban_stop_and_go`** under nominal perception, where the old table reported 0.
+
+### Overall 11-Scenario Driver Intuitiveness Index (DII)
+Source: `evaluation/driver_intuitiveness.py` (`run_driver_intuitiveness_suite`), nominal perception. Means over the 11 scenarios; Min Gap is the minimum over scenarios; Collision steps are summed.
+
+| Controller | DII | C1 Approp | C2 Smooth | C3 Calm | C4 Comfort | R-Decoup | RMS Jerk (m/s³) | Flips/min | Wave Ratio | Min Gap (m) | Collision steps |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ACC** | **91.1** | 0.96 | 0.84 | 0.81 | 0.93 | **1.00** | 0.63 m/s³ | 2.3 | 5.17 | 3.03 m | **0** |
-| **BCC** | **85.2** | 0.84 | 0.89 | 0.79 | 0.87 | 0.87 | 0.37 m/s³ | 2.0 | 7.91 | 0.92 m | **0** |
-| **ACC+BCC** | **86.2** | 0.85 | 0.86 | 0.80 | 0.93 | 0.88 | 0.48 m/s³ | 2.4 | 8.43 | 2.31 m | **0** |
-| **RL (TD3)** | **81.5** | 0.93 | 0.52 | 0.80 | 0.94 | 0.90 | 1.73 m/s³ | 52.4 | 6.78 | 2.70 m | **0** |
-| **IDM (Gap-Ref)** | **80.9** | 0.92 | 0.89 | 0.37 | 0.95 | 0.91 | 0.47 m/s³ | 0.5 | 5.57 | 4.49 m | **0** |
-| **IDM (Default)** | **70.5** | 0.79 | 0.86 | 0.16 | 0.95 | 0.77 | 0.54 m/s³ | 1.7 | 9.99 | 2.00 m | **0** |
+| **ACC** | 89.2 | 0.95 | 0.81 | 0.81 | 0.89 | 1.00 | 0.84 | 2.5 | 5.22 | -1.67 | 8 |
+| **BCC** | 84.8 | 0.83 | 0.88 | 0.79 | 0.87 | 0.87 | 0.43 | 2.2 | 8.11 | 1.00 | 0 |
+| **ACC+BCC** | 85.4 | 0.84 | 0.84 | 0.78 | 0.93 | 0.88 | 0.60 | 2.6 | 8.36 | 2.53 | 0 |
+| **RL A** (TD3_74_T12) | 93.4 | 1.00 | 0.83 | 0.87 | 0.97 | 1.00 | 0.73 | 2.2 | 5.03 | 4.93 | 0 |
+| **RL B** (TD3_76_T3) | 92.9 | 1.00 | 0.83 | 0.84 | 0.97 | 1.00 | 0.63 | 2.8 | 5.02 | 5.03 | 0 |
+| **IDM (Gap-Ref)** | 80.9 | 0.92 | 0.89 | 0.37 | 0.95 | 0.91 | 0.47 | 0.5 | 5.57 | 4.49 | 1 |
+| **IDM (Default)** | 70.5 | 0.79 | 0.86 | 0.16 | 0.95 | 0.77 | 0.54 | 1.7 | 9.99 | 2.00 | 1 |
 
-### Overall 11-Scenario Cut-In Vulnerability & $X$-Factor Benchmark:
-| Controller | Max Gap | Peak $s_f/X$ ($\Xi$) | Total $T(s_f > X)$ | Mean $\text{CIVI}_X$ | Total Hw $> 2\text{ s}$ | Peak Cut-In Prob | Leakage Ratio |
+### Overall 11-Scenario Cut-In Vulnerability & $X$-Factor
+Source: same run as Table 1. Max Gap / Peak Ξ / Peak P(cut-in) are maxima over scenarios; T(s_f>X) and Hw>2 s are summed; CIVI_X and leakage are means.
+
+| Controller | Max Gap (m) | Peak s_f/X (Ξ) | Total T(s_f>X) (s) | Mean CIVI_X | Total Hw>2 s (s) | Peak Cut-In Prob | Leakage Ratio |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ACC** | 29.0 m | **0.61×** | **0.0 s** | **0.000** | 12.8 s | **0.0%** | 0.55 |
-| **BCC** | 265.2 m | **7.23×** | **82.8 s** | **0.120** | 113.1 s | **99.3%** | 0.59 |
-| **ACC+BCC** | 56.9 m | **1.00×** | **0.0 s** | **0.000** | 67.7 s | **0.0%** | 0.41 |
-| **RL (TD3)** | 142.9 m | 3.34× | 40.8 s | **0.008** | 91.4 s | 66.3% | 1.76 |
-| **IDM (Gap-Ref)** | 83.5 m | 1.76× | 161.0 s | 0.005 | 320.3 s | 40.2% | 2.04 |
-| **IDM (Default)** | 105.1 m | 1.97× | 235.7 s | 0.014 | 378.5 s | 56.6% | 1.45 |
+| **ACC** | 43.4 | 0.88× | 0.0 | 0.000 | 15.0 | 0.0% | 0.44 |
+| **BCC** | 265.2 | 7.23× | 82.9 | 0.120 | 113.8 | 99.3% | 0.60 |
+| **ACC+BCC** | 57.2 | 1.01× | 2.0 | 0.000 | 110.2 | 0.0% | 0.49 |
+| **RL A** (TD3_74_T12) | 34.9 | 0.63× | 0.0 | 0.000 | 19.2 | 0.0% | 0.98 |
+| **RL B** (TD3_76_T3) | 28.4 | 0.66× | 0.0 | 0.000 | 23.9 | 0.0% | 0.38 |
+| **IDM (Gap-Ref)** | 83.5 | 1.76× | 161.0 | 0.005 | 320.3 | 40.2% | 2.04 |
+| **IDM (Default)** | 105.1 | 1.97× | 235.7 | 0.014 | 378.5 | 56.6% | 1.45 |
 
-### Scenario 6 Isolation (`three_car_trailing_halt`, Trailing Car Stops at $t=5\text{ s}$):
-*Exposes BCC's fundamental cut-in vulnerability vs RL's controlled bilateral decoupling:*
-
-| Controller | Max Gap | Mean X | Peak Gap/X ($\Xi$) | $T(s_f > X)$ | $\text{CIVI}_X$ | Headway $> 2\text{ s}$ | Cut-In Prob |
+### Scenario 6 Isolation (`three_car_trailing_halt`, Trailing Car Stops at $t=5\text{ s}$)
+| Controller | Max Gap (m) | Mean X (m) | Peak Ξ | T(s_f>X) (s) | CIVI_X | Hw>2 s (s) | Cut-In Prob |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ACC** | 18.0 m | 44.3 m | **0.58×** | **0.0 s** | **0.000** | 0.0 s | **0.0%** |
-| **RL (TD3)** | 31.2 m | 44.3 m | **0.69×** | **0.0 s** | **0.000** | 5.6 s | **0.0%** |
-| **ACC+BCC** | 53.2 m | 40.5 m | **1.13×** | **13.0 s** | **0.035** | 20.5 s | **42.1%** |
-| **BCC** | 171.8 m | 28.4 m | **6.21×** | **20.3 s** | **1.704** | 21.0 s | **98.7%** |
+| **ACC** | 18.0 | 53.3 | 0.45× | 0.0 | 0.000 | 0.0 | 0.0% |
+| **BCC** | 171.8 | 37.4 | 4.69× | 18.7 | 1.124 | 21.1 | 79.6% |
+| **ACC+BCC** | 56.0 | 49.2 | 0.99× | 0.0 | 0.000 | 20.4 | 0.0% |
+| **RL A** (TD3_74_T12) | 18.0 | 53.3 | 0.45× | 0.0 | 0.000 | 0.0 | 0.0% |
+| **RL B** (TD3_76_T3) | 18.0 | 53.3 | 0.45× | 0.0 | 0.000 | 0.0 | 0.0% |
 
-### Scenario 11 Isolation (`highway_empirical_highd`, highD / NGSIM Empirical Highway Trajectory):
-| Controller | DII | RMS Jerk | Flips/min | Min Gap | Max Gap | Peak $s_f/X$ | $\text{CIVI}_X$ | Cut-In Prob |
+### Scenario 11 Isolation (`highway_empirical_highd`, highD / NGSIM Empirical Highway Trajectory)
+| Controller | DII | RMS Jerk (m/s³) | Flips/min | Min Gap (m) | Max Gap (m) | Peak Ξ | CIVI_X | Cut-In Prob |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ACC** | 85.9 | 0.97 m/s³ | 2.5 | 16.32 m | 27.2 m | 0.49× | 0.000 | 0.0% |
-| **BCC** | 90.0 | 0.43 m/s³ | 2.1 | 18.23 m | 26.8 m | 0.48× | 0.000 | 0.0% |
-| **ACC+BCC** | 87.5 | 0.69 m/s³ | 2.6 | 17.15 m | 27.0 m | 0.49× | 0.000 | 0.0% |
-| **RL (TD3)** | 80.5 | 2.37 m/s³ | 106.8 | 15.65 m | 43.2 m | **0.77×** | **0.000** | **0.0%** |
-| **IDM (Gap-Ref)** | 81.4 | 0.38 m/s³ | 0.2 | 19.88 m | 83.5 m | 1.49× | 0.002 | 10.9% |
+| **ACC** | 83.9 | 0.40 | 11.0 | 18.40 | 28.6 | 0.49× | 0.000 | 0.0% |
+| **BCC** | 89.1 | 0.21 | 6.6 | 18.87 | 27.6 | 0.49× | 0.000 | 0.0% |
+| **ACC+BCC** | 85.7 | 0.30 | 9.6 | 18.03 | 28.9 | 0.49× | 0.000 | 0.0% |
+| **RL A** (TD3_74_T12) | 89.9 | 0.72 | 6.2 | 16.08 | 34.9 | 0.63× | 0.000 | 0.0% |
+| **RL B** (TD3_76_T3) | 89.8 | 0.28 | 4.1 | 12.63 | 28.4 | 0.49× | 0.000 | 0.0% |
+| **IDM (Gap-Ref)** | 81.4 | 0.29 | 1.1 | 24.53 | 83.5 | 1.53× | 0.008 | 18.4% |
+
+### Similarity to the IDM Human Reference
+Source: same run as Table 1. Human similarity = exp(-accel RMSE / 0.5).
+
+| Controller | Accel RMSE vs Gap-Ref IDM | W1 headway vs Gap-Ref (s) | Similarity (Gap-Ref) | Accel RMSE vs Default IDM | W1 headway vs Default (s) | Similarity (Default) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **ACC** | 0.878 | 0.601 | 0.301 | 0.948 | 0.884 | 0.244 |
+| **BCC** | 0.668 | 1.358 | 0.302 | 0.755 | 1.524 | 0.257 |
+| **ACC+BCC** | 0.785 | 0.549 | 0.287 | 0.857 | 0.742 | 0.243 |
+| **RL A** (TD3_74_T12) | 0.639 | 0.585 | 0.359 | 0.723 | 0.873 | 0.291 |
+| **RL B** (TD3_76_T3) | 0.606 | 0.590 | 0.381 | 0.693 | 0.876 | 0.309 |
+
+### Per-Scenario Energy, Shockwave Ratio and Collisions
+Source: `evaluation/evaluate_all_scenarios.py` (`evaluate_model_on_scenarios`). Energy = total traction energy of all cars (kWh); Wave = max follower deceleration / disturbance deceleration; Coll = collision steps (front contact, gap < 0.5 m).
+
+| # | Scenario | Energy ACC | Energy BCC | Energy ACC+BCC | Energy RL A | Energy RL B | Wave ACC | Wave BCC | Wave ACC+BCC | Wave RL A | Wave RL B | Coll ACC/BCC/ACC+BCC | Coll RL A | Coll RL B | Min Gap RL A (m) | Min Gap RL B (m) |
+| :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | `steady_cruise_15` | 0.881 | 0.881 | 0.881 | 0.881 | 0.881 | 0.00× | 0.00× | 0.00× | 0.00× | 0.00× | 0/0/0 | 0 | 0 | 18.00 | 18.00 |
+| 2 | `urban_stop_and_go` | 3.315 | 1.716 | 1.886 | 1.817 | 1.762 | 1.00× | 0.92× | 0.93× | 0.96× | 0.95× | 8/0/0 | 0 | 0 | 5.99 | 5.77 |
+| 3 | `full_stop_standstill_hold` | 1.176 | 0.934 | 1.029 | 1.075 | 0.994 | 0.92× | 0.80× | 0.84× | 0.90× | 0.87× | 0/0/0 | 0 | 0 | 4.94 | 5.04 |
+| 4 | `lead_emergency_braking` | 0.524 | 0.525 | 0.524 | 0.530 | 0.486 | 1.00× | 1.00× | 1.00× | 0.99× | 0.99× | 0/0/0 | 0 | 0 | 4.94 | 5.03 |
+| 5 | `sinusoidal_string_stability` | 5.556 | 3.326 | 5.061 | 2.704 | 2.307 | 2.30× | 0.97× | 1.96× | 1.17× | 0.97× | 0/0/0 | 0 | 0 | 11.58 | 10.22 |
+| 6 | `three_car_trailing_halt` | 0.096 | 0.068 | 0.118 | 0.096 | 0.096 | 0.00× | 0.44× | 0.31× | 0.00× | 0.00× | 0/0/0 | 0 | 0 | 18.00 | 18.00 |
+| 7 | `three_car_lead_stop` | 0.024 | 0.024 | 0.024 | 0.025 | 0.024 | 1.00× | 0.98× | 1.00× | 0.98× | 0.98× | 0/0/0 | 0 | 0 | 5.75 | 5.61 |
+| 8 | `aggressive_rear_tailgater` | 1.045 | 1.546 | 1.072 | 1.045 | 1.050 | 0.00× | 1.02× | 1.31× | 0.00× | 0.02× | 0/0/0 | 0 | 0 | 18.00 | 16.19 |
+| 9 | `internal_car3_emergency_brake` | 0.290 | 0.268 | 0.325 | 0.294 | 0.273 | 1.11× | 1.08× | 1.11× | 1.09× | 1.09× | 0/0/0 | 0 | 0 | 4.93 | 5.04 |
+| 10 | `mixed_heterogeneous_traffic` | 1.117 | 1.044 | 1.119 | 1.071 | 1.084 | 0.70× | 1.14× | 1.09× | 0.78× | 0.67× | 0/0/0 | 0 | 0 | 11.32 | 12.56 |
+| 11 | `highway_empirical_highd` | 4.579 | 3.826 | 4.252 | 3.619 | 3.779 | 0.56× | 0.44× | 0.47× | 0.50× | 0.55× | 0/0/0 | 0 | 0 | 16.08 | 12.63 |
+
+### Perception Delay & Sensor Noise Sweep
+Source: `evaluate_model_on_scenarios` with the four `ROBUSTNESS_CONFIGS` of `scripts/evaluate_sensor_robustness.py` (np.random.seed(42) before each condition). Cells: scenarios with ≥1 collision step / number of scenarios (total collision steps). The noise-/delay-aware AEB floor in `RLCity` is active for 6-D (Track A) models only; the baselines get no AEB.
+
+| Condition | ACC | BCC | ACC+BCC | RL A | RL B | RL A mean jerk (m/s³) | RL B mean jerk (m/s³) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Nominal (Ideal) | 1 / 11 (8) | 0 / 11 (0) | 0 / 11 (0) | 0 / 11 (0) | 0 / 11 (0) | 0.237 | 0.204 |
+| Mild (1 dt / 100ms CAN) | 1 / 11 (51) | 0 / 11 (0) | 0 / 11 (0) | 0 / 11 (0) | 0 / 11 (0) | 0.573 | 0.577 |
+| Moderate (2 dt / 200ms Latency) | 2 / 11 (129) | 2 / 11 (113) | 0 / 11 (0) | 0 / 11 (0) | 0 / 11 (0) | 0.843 | 0.987 |
+| Severe (3 dt / 300ms Heavy) | 8 / 11 (883) | 3 / 11 (30) | 7 / 11 (478) | 3 / 11 (6) | 0 / 11 (0) | 1.756 | 1.357 |
+
+### Real Human Drivers: Zhu et al. (2020) NGSIM I-80 Test Set (403 events)
+Source: `dii/human_comparison/zhu_exact.py` (`rollout`, `metrics`) with the aggregation of `scripts/benchmark_td3_69.py`; the controller replaces the human follower, the lead replays the recorded lead speed. Collisions = gap < 0 m; near-crashes = front or rear gap < 0.5 m after 0.5 s.
+
+| Controller | Collisions / 403 | Near-crashes | Mean Hw (s) | Median Hw (s) | P5 Hw (s) | P95 Hw (s) | Mean abs jerk (m/s³) | Min TTC (s) | Time TTC<3 s | Speed vs lead |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Human (NGSIM data)** | 0 | 0 | 1.619 | 1.476 | 0.74 | 2.91 | 1.726 | 0.03 | 0.466% | 99.8% |
+| **ACC** | 0 | 0 | 1.566 | 1.539 | 1.20 | 1.94 | 0.725 | 1.67 | 0.687% | 100.8% |
+| **BCC** | 0 | 0 | 1.565 | 1.538 | 1.20 | 1.92 | 0.769 | 1.67 | 0.408% | 100.8% |
+| **ACC+BCC** | 0 | 0 | 1.566 | 1.539 | 1.21 | 1.92 | 0.754 | 1.67 | 0.442% | 100.8% |
+| **RL A** (TD3_74_T12) | 0 | 0 | 1.492 | 1.475 | 1.10 | 1.84 | 0.939 | 1.67 | 0.018% | 101.1% |
+| **RL B** (TD3_76_T3) | 0 | 0 | 1.602 | 1.520 | 1.10 | 2.39 | 1.138 | 1.67 | 0.017% | 100.9% |
+
+### Held-out evaluation
+
+The 11 curated scenarios and the 403 Zhu NGSIM events were used for model selection, so the tables above are **not a test set**. A separate held-out evaluation ([`docs/heldout_report.md`](docs/heldout_report.md)) found that both champions had 0 collisions on 30 held-out scenarios outside the training distribution and used 22–26% less energy than ACC+BCC, but amplified speed oscillations by about 1.4× on random episodes: the string stability seen in the curated scenarios does not generalize.
+
+### Figures
+
+Regenerated by the same script. Track-suffixed files exist for both champions (`plots/*_track_a.png` = `TD3_74_T12`, `plots/*_track_b.png` = `TD3_76_T3`); the un-suffixed files are copies of the Track B versions, except `analytics_plot.png`, which is Track A because `evaluation/evaluate_analytics.py` only supports 6-D models.
+
+* Per-scenario DII and component breakdown: [Track A](plots/dii_comparison_track_a.png) · [Track B](plots/dii_comparison_track_b.png)
+* Peak s_f/X and CIVI_X per scenario: [Track A](plots/cut_in_vulnerability_track_a.png) · [Track B](plots/cut_in_vulnerability_track_b.png)
+* Acceleration RMSE vs. both IDM references: [Track A](plots/idm_comparison_track_a.png) · [Track B](plots/idm_comparison_track_b.png)
+* Leader stop/restart response of the 4 controllers: [Track A](plots/leader_stop_restart_comparison_track_a.png) · [Track B](plots/leader_stop_restart_comparison_track_b.png)
+* Headless 4-controller run on data.csv: [Track A](plots/simulation_results_track_a.png) · [Track B](plots/simulation_results_track_b.png)
+* Energy of the same headless run: [Track A](plots/energy_consumption_track_a.png) · [Track B](plots/energy_consumption_track_b.png)
+* Training-environment rollout analytics (Track A only): [plots/analytics_plot_track_a.png](plots/analytics_plot_track_a.png)
+
+![DII comparison (Track B, TD3_76_T3)](plots/dii_comparison_track_b.png)
+
+![Cut-in vulnerability (Track B, TD3_76_T3)](plots/cut_in_vulnerability_track_b.png)
 
 ---
 
@@ -617,25 +731,24 @@ python main.py
 
 ## 9. Automated Verification Test Suite
 
-Run the full automated test suite (29 tests across 8 test modules):
+Run the full automated test suite (48 unittest cases across 7 test modules, as counted by `unittest` discovery; `test_stop_and_resume.py`, `test_leader_stop_plot.py` and `test_diagnostics.py` are runnable diagnostic/plot scripts rather than discovered test cases):
 
 ```bash
 python -m unittest discover -s tests
 ```
 
-Output:
-```text
-Ran 29 tests in 56.770s
+The last full runs recorded in `docs/track_A_report.md` and `docs/track_B_report.md` report 48 / 48 passing. The suite was not re-run when this README's results were regenerated (some tests rewrite files under `plots/` and `logs/`).
 
-OK
-```
-
-All 29 tests verify:
+The test modules verify:
 1. **X-Factor & Cut-In Metrics (`test_cut_in_metrics.py`)**: Kinematic envelope formulation, vector broadcasting, synthetic gap dilation, and controller ordering.
 2. **Sensor Delay & Scenario 11 (`test_sensor_delay_and_highway_scenario.py`)**: Zero-delay identity, FIFO delay buffer lag, sensor noise perturbations, observation tensor integrity, and 4-controller execution on empirical highway trajectories.
 3. **GUI Intuitiveness Dashboard (`test_gui_intuitiveness.py`)**: Live HUD telemetry tiles, Treeview column formatting, criteria verification, and error-handling resilience.
 4. **Scenario Suite & Color Coding (`test_reckless_driver_color.py`)**: Scenario combobox population (11 scenarios + free sim) and human/erratic vehicle color assignment.
 5. **Driver Intuitiveness Index (`test_driver_intuitiveness.py`)**: Five mathematical sub-indices, IDM reference generation, and scoring validity.
-6. **Stop & Resume Verification (`test_stop_and_resume.py`)**: 15-vehicle stop-and-resume zero-heuristic compliance.
-7. **Leader Stop Dynamics (`test_leader_stop_plot.py`)**: Shockwave attenuation and emergency braking safety.
-8. **Diagnostics (`test_diagnostics.py`)**: Multi-speed sanity checks.
+6. **Supervisory FSM (`test_supervisory_fsm.py`)**: FREE_CRUISE / CAR_FOLLOWING switching, hysteresis and 6-D/7-D observation handling.
+7. **Scenario-Based Domain Randomization (`test_scenario_domain_randomization.py`)**: The 11 training archetypes, cut-in/out and tailgater injection.
+
+Diagnostic scripts (run directly, not collected by `unittest`):
+* **Stop & Resume (`test_stop_and_resume.py`)**: 15-vehicle stop-and-resume run of the RL policy inside its supervisory layer (Section 5.2.1).
+* **Leader Stop Dynamics (`test_leader_stop_plot.py`)**: Leader stop/restart response of all 4 controllers (`plots/leader_stop_restart_comparison*.png`).
+* **Diagnostics (`test_diagnostics.py`)**: Multi-speed sanity checks.
