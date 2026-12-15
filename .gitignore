@@ -7,3 +7,7 @@ plots/
 logs/*.csv
 logs/*.txt
 
+
+# Multi-seed runs: models and raw logs go in the GitHub release, not git
+results/*/models/
+results/*/logs/

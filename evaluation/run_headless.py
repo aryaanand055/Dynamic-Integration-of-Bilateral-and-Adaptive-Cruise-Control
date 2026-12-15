@@ -13,6 +13,7 @@ from stable_baselines3 import TD3
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+from simulation.config import load_td3
 
 from simulation.city import City
 from simulation.rl_city import RLCity
@@ -139,7 +140,7 @@ def run_headless(model_path="td3_accel_agent.zip", duration=60.0):
     resolved_model = resolve_model_path(model_path)
     model = None
     if os.path.exists(resolved_model):
-        model = TD3.load(resolved_model)
+        model = load_td3(resolved_model)
         print(f"Successfully loaded RL model from {resolved_model}")
     else:
         print(f"Warning: RL model not found at {resolved_model}")

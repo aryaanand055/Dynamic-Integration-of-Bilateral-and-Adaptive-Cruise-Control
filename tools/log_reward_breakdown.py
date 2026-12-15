@@ -9,6 +9,7 @@ from stable_baselines3 import TD3
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+from simulation.config import load_td3
 
 from simulation.rl_city import RLCity
 from simulation.config import LOGS_DIR, resolve_model_path, DEFAULT_SIM_PARAMS
@@ -25,7 +26,7 @@ def generate_reward_breakdown_log(
     """
     resolved_model = resolve_model_path(model_path)
     print(f"Loading policy model from {resolved_model}...")
-    model = TD3.load(resolved_model)
+    model = load_td3(resolved_model)
     env = AccelTrafficEnv()
     
     city = RLCity()
