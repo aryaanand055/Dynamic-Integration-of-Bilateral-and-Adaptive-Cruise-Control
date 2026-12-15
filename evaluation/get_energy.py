@@ -8,6 +8,7 @@ import numpy as np
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+from simulation.config import load_td3
 
 from simulation.city import City
 from simulation.rl_city import RLCity
@@ -30,7 +31,7 @@ def calculate_energy(model_path="td3_accel_agent.zip", duration=60.0):
     city_rl.init(*init_args, dt=params['dt'], model='ACC')
 
     resolved_model = resolve_model_path(model_path)
-    model = TD3.load(resolved_model)
+    model = load_td3(resolved_model)
 
     for i, car in enumerate(city_rl.cars):
         if i > 0:

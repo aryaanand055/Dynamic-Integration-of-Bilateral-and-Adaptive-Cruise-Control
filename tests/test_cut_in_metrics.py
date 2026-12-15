@@ -5,6 +5,7 @@ Unit Tests for Cut-In Vulnerability and X-Factor Kinematic Metric Suite.
 import unittest
 import numpy as np
 from stable_baselines3 import TD3
+from simulation.config import load_td3
 
 from evaluation.cut_in_metrics import (
     compute_kinematic_x,
@@ -164,7 +165,7 @@ class TestCutInMetrics(unittest.TestCase):
         c_rl.cars[2].is_human = True
         c_rl.cars[1].is_rl = True
         c_rl.cars[1].rl_action = 0.0
-        rl_model = TD3.load("models/td3_accel_agent.zip")
+        rl_model = load_td3("models/td3_accel_agent.zip")
 
         gaps_rl, speeds_rl, vl_rl, vb_rl = [], [], [], []
         obs_dim = rl_model.observation_space.shape[0]

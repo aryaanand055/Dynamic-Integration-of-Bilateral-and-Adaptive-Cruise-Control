@@ -10,6 +10,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog
 import numpy as np
 from stable_baselines3 import TD3
+from simulation.config import load_td3
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -410,7 +411,7 @@ class RLControlWindow(ControlWindow):
 
         if os.path.exists(abs_path):
             try:
-                self.model = TD3.load(abs_path)
+                self.model = load_td3(abs_path)
                 self.model_loaded = True
                 self.active_model_path = abs_path
                 base_name = os.path.basename(abs_path)
