@@ -298,6 +298,40 @@ def cmd_aggregate(recipe, out):
             row.append("—" if x is None else f"{x:.{nd}f}")
         lines.append(f"| {label} | " + " | ".join(row) + " |")
     lines += ["", "Per-seed values are in `summary.json` under `variants.<variant>.per_seed`."]
+
+    # Optional: held-out suite (evaluation/heldout_eval.py), if it was run on these seeds
+    # with names <variant>_s<seed>, e.g.  --models 6d_s0=results/<name>/models/<name>_6d_s0.zip ...
+    ho_path = out / "heldout_results.json"
+    try:
+        from evaluation.heldout_eval import summarize as ho_summarize
+    except ImportError:
+        ho_summarize = None
+    if ho_path.exists() and ho_summarize is not None:
+        ho = json.load(open(ho_path, encoding="utf-8"))
+        ho_s = ho_summarize(ho["results"], ho["controllers"], ho["scenarios"])
+        ho_keys = [("scenarios_with_collision", "Scenarios with collisions (of %d)" % len(ho["scenarios"]), 1),
+                   ("worst_min_gap_m", "Worst min gap (m)", 2),
+                   ("mean_abs_jerk", "Mean abs jerk (m/s^3)", 2),
+                   ("energy_vs_accbcc_geomean", "Energy vs ACC+BCC (geo. mean)", 3),
+                   ("median_speed_std_amp", "Median speed-oscillation amplification", 2),
+                   ("scenarios_amplifying", "Scenarios amplifying (>1)", 1)]
+        baselines = [c for c in ho["controllers"] if c in ("ACC", "BCC", "ACC+BCC", "IDM")]
+        summary["heldout"] = {"per_controller": ho_s, "variants": {}}
+        hcols = [f"{v} (n={len(summary['variants'][v]['seeds'])})" for v in variants] + baselines
+        lines += ["", "## Held-out suite (never used in training or model selection)", "",
+                  "| Metric | " + " | ".join(hcols) + " |",
+                  "| :--- | " + " | ".join([":---:"] * len(hcols)) + " |"]
+        for key, label, nd in ho_keys:
+            row = []
+            for v in variants:
+                vals = [ho_s[f"{v}_s{s}"][key] for s in summary["variants"][v]["seeds"] if f"{v}_s{s}" in ho_s]
+                st = _stats(vals)
+                summary["heldout"]["variants"].setdefault(v, {})[key] = st
+                row.append("—" if st is None else f"{st['mean']:.{nd}f} ± {st['std']:.{nd}f}")
+            row += [f"{ho_s[b][key]:.{nd}f}" for b in baselines]
+            lines.append(f"| {label} | " + " | ".join(row) + " |")
+        with open(out / "summary.json", "w", encoding="utf-8") as f:
+            json.dump(summary, f, indent=2)
     (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

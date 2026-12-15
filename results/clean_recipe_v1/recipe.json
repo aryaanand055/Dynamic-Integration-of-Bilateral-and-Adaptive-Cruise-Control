@@ -1,0 +1,34 @@
+{
+  "name": "clean_recipe_v1",
+  "description": "Single from-scratch TD3 training recipe. No fine-tuning chain, no model soups, no anchor models, no hand-picked checkpoints. Every seed is trained with exactly these settings and every seed is reported.",
+  "trainer": "training/train_td3_accel.py",
+  "timesteps": 350000,
+  "lr": 0.0002,
+  "gradient_steps": 2,
+  "target_noise": 0.15,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "variants": {
+    "6d": {
+      "obs_dim": 6
+    },
+    "9d": {
+      "obs_dim": 9
+    }
+  },
+  "evaluation": {
+    "ngsim_zhu_test_events": 403,
+    "scenarios": "evaluation/evaluate_all_scenarios.py:get_scenarios (11)",
+    "robustness_conditions": "scripts/evaluate_sensor_robustness.py:ROBUSTNESS_CONFIGS (4)"
+  },
+  "notes": [
+    "Fixed hyperparameters are the defaults of train() for a fresh policy: TD3, MLP [400, 300], buffer 5e5, batch 256, tau 0.005, gamma 0.99, learning_starts 3000, OU action noise sigma 0.25 decaying to 0.02 over 85% of training, LR decays linearly to 18% of its start value.",
+    "calibrate_zero_drift() runs once at the end of every run; it is part of the recipe, not a per-seed choice.",
+    "Training uses OMP_NUM_THREADS=1 per run so results do not depend on how many runs share the machine."
+  ]
+}
