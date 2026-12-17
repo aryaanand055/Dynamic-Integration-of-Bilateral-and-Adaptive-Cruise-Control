@@ -63,3 +63,21 @@ def resolve_model_path(model_identifier: str = "td3_accel_agent.zip") -> str:
             
     # Default fallback to models/
     return str(MODELS_DIR / model_identifier)
+
+
+# Checkpoints saved by SB3 pickle the learning-rate schedule as Python bytecode.
+# That bytecode only loads on the exact Python version that trained the model
+# (e.g. a Windows 3.12 checkpoint segfaults on 3.13). Inference and fine-tuning
+# never need the stored schedule, so replace it on load.
+_PORTABLE_CUSTOM_OBJECTS = {
+    "learning_rate": 0.0,
+    "lr_schedule": lambda _: 0.0,
+}
+
+
+def load_td3(path, **kwargs):
+    """Load a TD3 checkpoint portably across Python versions and OSes."""
+    from stable_baselines3 import TD3
+    custom_objects = dict(_PORTABLE_CUSTOM_OBJECTS)
+    custom_objects.update(kwargs.pop("custom_objects", None) or {})
+    return TD3.load(path, custom_objects=custom_objects, **kwargs)

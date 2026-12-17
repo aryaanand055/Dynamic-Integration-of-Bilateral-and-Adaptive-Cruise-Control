@@ -9,6 +9,7 @@ from simulation.config import DEFAULT_SIM_PARAMS, resolve_model_path, DATA_DIR
 from env.accel_traffic_env import AccelTrafficEnv
 from evaluation.evaluate_all_scenarios import get_scenarios, load_csv_profile
 from stable_baselines3 import TD3
+from simulation.config import load_td3
 
 
 class TestSensorDelayAndHighwayScenario(unittest.TestCase):
@@ -135,7 +136,7 @@ class TestSensorDelayAndHighwayScenario(unittest.TestCase):
         # Test RL controller on Scenario 11
         model_file = resolve_model_path('td3_accel_agent.zip')
         if os.path.exists(model_file):
-            rl_model = TD3.load(model_file)
+            rl_model = load_td3(model_file)
             city_rl = RLCity()
             city_rl.init(*self.init_args, dt=dt, model='ACC', sensor_delay=0.2, sensor_noise=0.05)
             city_rl.lead_velocity_profile = lead_profile

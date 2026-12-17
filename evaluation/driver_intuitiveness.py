@@ -36,6 +36,7 @@ from stable_baselines3 import TD3
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+from simulation.config import load_td3
 
 from simulation.city import City
 from simulation.rl_city import RLCity
@@ -999,7 +1000,7 @@ def run_driver_intuitiveness_suite(model_path="td3_accel_agent.zip", scenarios=N
     print(f"Secondary IDM Variant: Default Textbook IDM (s0=2.0m, T=1.5s, a_max=1.5m/s^2, b=2.0m/s^2)")
     print("=" * 78)
 
-    rl_model = TD3.load(resolved_model)
+    rl_model = load_td3(resolved_model)
 
     all_dii = {}
     idm_comp_gap_all = {}

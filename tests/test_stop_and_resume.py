@@ -11,6 +11,7 @@ from stable_baselines3 import TD3
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+from simulation.config import load_td3
 
 from simulation.rl_city import RLCity
 from simulation.config import PLOTS_DIR, resolve_model_path, DEFAULT_SIM_PARAMS
@@ -24,7 +25,7 @@ def test_stop_and_resume(model_path="td3_accel_agent.zip", output_png=None):
     """
     resolved_model = resolve_model_path(model_path)
     print(f"Loading model from {resolved_model}...")
-    model = TD3.load(resolved_model)
+    model = load_td3(resolved_model)
     dt = 0.1
     params = [15, 0.9, 0.5, 0.4, 15.0, 30.0, 0.0, 6.0, 0.8, 1.0, 3.0, -5.0, 2.0]
     

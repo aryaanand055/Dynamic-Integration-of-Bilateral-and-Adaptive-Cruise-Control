@@ -10,6 +10,7 @@ from stable_baselines3 import TD3
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+from simulation.config import load_td3
 
 from simulation.city import City
 from simulation.rl_city import RLCity
@@ -215,7 +216,7 @@ def evaluate_model_on_scenarios(model_path="td3_accel_agent.zip", scenarios=None
         print(f"Error: Model file {resolved_model} does not exist!")
         return None
         
-    model = TD3.load(resolved_model)
+    model = load_td3(resolved_model)
     results = {}
     
     for sc in scenarios:

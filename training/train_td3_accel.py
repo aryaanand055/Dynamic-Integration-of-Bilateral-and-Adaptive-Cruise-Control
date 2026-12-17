@@ -16,6 +16,7 @@ from stable_baselines3.common.callbacks import CheckpointCallback, BaseCallback,
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+from simulation.config import load_td3
 
 from env.accel_traffic_env import AccelTrafficEnv
 from simulation.config import MODELS_DIR, TENSORBOARD_DIR, LOGS_DIR, resolve_model_path
@@ -579,7 +580,7 @@ def train(fine_tune: str = "", timesteps: int = 350000, lr: float = 0.0002, grad
     base_obs_dim = obs_dim
     _probe = None
     if fine_tune_resolved and os.path.exists(fine_tune_resolved):
-        _probe = TD3.load(fine_tune_resolved, device="cpu")
+        _probe = load_td3(fine_tune_resolved, device="cpu")
         base_obs_dim = int(_probe.observation_space.shape[0])
         if obs_dim < base_obs_dim:
             obs_dim = base_obs_dim
@@ -627,7 +628,7 @@ def train(fine_tune: str = "", timesteps: int = 350000, lr: float = 0.0002, grad
         import copy
         print(f"Fine-tuning from base model: {fine_tune_resolved} ({base_obs_dim}D -> {obs_dim}D)")
         if obs_dim == base_obs_dim:
-            model = TD3.load(
+            model = load_td3(
                 fine_tune_resolved,
                 env=env,
                 learning_rate=lr_schedule,
@@ -668,7 +669,7 @@ def train(fine_tune: str = "", timesteps: int = 350000, lr: float = 0.0002, grad
         if anchor_model:
             anchor_resolved = resolve_model_path(anchor_model)
             if os.path.exists(anchor_resolved):
-                _anc = TD3.load(anchor_resolved, device="cpu")
+                _anc = load_td3(anchor_resolved, device="cpu")
                 calm_actor_anchor = copy.deepcopy(_anc.actor).eval()
                 print(f"Calm/safety anchor loaded from: {anchor_resolved}", flush=True)
         if hasattr(model, 'set_random_seed'):
@@ -698,7 +699,8 @@ def train(fine_tune: str = "", timesteps: int = 350000, lr: float = 0.0002, grad
             target_policy_noise=target_noise,
             target_noise_clip=0.35,
             policy_kwargs=dict(net_arch=[400, 300]),
-            tensorboard_log=tb_log_dir
+            tensorboard_log=tb_log_dir,
+            seed=seed
         )
 
     # Checkpoint setup (save every ~25,000 timesteps across multi-agent VecEnv)
@@ -775,13 +777,13 @@ def blend_model_soup(model_paths, weights, output_path):
     weights = weights / np.sum(weights)
 
     print(f"Blending {len(model_paths)} checkpoints with weights {weights}...")
-    base_model = TD3.load(resolve_model_path(model_paths[0]))
+    base_model = load_td3(resolve_model_path(model_paths[0]))
     base_state_dict = base_model.actor.state_dict()
 
     blended_state_dict = {k: v.clone() * weights[0] for k, v in base_state_dict.items()}
 
     for i in range(1, len(model_paths)):
-        m = TD3.load(resolve_model_path(model_paths[i]))
+        m = load_td3(resolve_model_path(model_paths[i]))
         m_sd = m.actor.state_dict()
         for k in blended_state_dict:
             blended_state_dict[k] += m_sd[k] * weights[i]
