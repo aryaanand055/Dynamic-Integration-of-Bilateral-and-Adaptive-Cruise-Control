@@ -23,6 +23,7 @@ from simulation.blend_city import BlendCity
 from evaluation.bcc_stress_scenarios import make_scenario, FAMILIES as STRESS_FAMILIES, TRAIN_SEED
 
 OBS_DIM = 8
+OBS_DIM_RESIDUAL = 9   # + the SAE rule's current iF
 N_CARS = 12
 N_AGENTS = N_CARS - 2          # cars 1..10; car 11 is the trailing car (plain ACC or scripted)
 DT = 0.1
@@ -109,9 +110,12 @@ def training_scenario(rng, k):
 
 
 class BlendTrafficEnv(VecEnv):
-    def __init__(self, seed=0):
+    def __init__(self, seed=0, mode='learned'):
+        assert mode in ('learned', 'residual')
+        self.mode = mode
         self.num_rl_cars = N_AGENTS
-        super().__init__(N_AGENTS, spaces.Box(-np.inf, np.inf, (OBS_DIM,), np.float32),
+        dim = OBS_DIM_RESIDUAL if mode == 'residual' else OBS_DIM
+        super().__init__(N_AGENTS, spaces.Box(-np.inf, np.inf, (dim,), np.float32),
                          spaces.Box(-1.0, 1.0, (1,), np.float32))
         self.rng = np.random.default_rng(TRAIN_SEED + 7919 * int(seed))
         self.episode = 0
@@ -120,7 +124,7 @@ class BlendTrafficEnv(VecEnv):
 
     # ---------------- observation ----------------
     @staticmethod
-    def car_obs(city, car, v_des):
+    def car_obs(city, car, v_des, mode='learned'):
         L = city.roads[0].length
         states = city.get_perceived_car_states()
         idx = city.cars.index(car)
@@ -154,14 +158,16 @@ class BlendTrafficEnv(VecEnv):
                       v / 20.0, car.acceleration / 3.0,
                       min(3.0, getattr(car, '_obs_innov', 0.0) / 10.0),
                       2.0 * getattr(car, 'integration_factor', 0.5) - 1.0], dtype=np.float32)
+        if mode == 'residual':
+            o = np.append(o, np.float32(2.0 * getattr(car, '_sae_if', 1.0) - 1.0))
         return o
 
     @classmethod
-    def city_obs(cls, city, v_des):
-        return np.stack([cls.car_obs(city, c, v_des) for c in city.cars[1:]])
+    def city_obs(cls, city, v_des, mode='learned'):
+        return np.stack([cls.car_obs(city, c, v_des, mode) for c in city.cars[1:]])
 
     def _get_obs(self):
-        return np.stack([self.car_obs(self.city, c, self.sc['v_des']) for c in self.agents])
+        return np.stack([self.car_obs(self.city, c, self.sc['v_des'], self.mode) for c in self.agents])
 
     # ---------------- episode ----------------
     def reset(self):
@@ -173,7 +179,7 @@ class BlendTrafficEnv(VecEnv):
         p.update(self.sc['params'])
         p.update(v_des=self.sc['v_des'], car_number=N_CARS, max_v=32.0)
         self.params = p
-        city = BlendCity('LEARNED')
+        city = BlendCity('RESIDUAL' if self.mode == 'residual' else 'LEARNED')
         args = [p[k] for k in ['car_number', 'kd', 'kv', 'kc', 'v_des', 'max_v', 'min_v', 'min_dis',
                                'reaction_time', 'headway_time', 'max_a', 'min_a', 'min_gap']]
         city.init(*args, dt=DT, sensor_delay=self.sc.get('sensor_delay', 0.0),
@@ -190,6 +196,7 @@ class BlendTrafficEnv(VecEnv):
             c.is_rl = 1 <= i <= N_AGENTS and not getattr(c, 'is_human', False)
             c.rl_action = 0.0
             c.integration_factor = 0.5
+            c._sae_if = 1.0
         self.city = city
         self.agents = city.cars[1:1 + N_AGENTS]
         self.events = Events(city, self.sc, p)

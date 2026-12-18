@@ -5,6 +5,7 @@ suite (evaluation/bcc_stress_scenarios.py) and the held-out suite (evaluation/he
 Controllers:
   ACC, BCC, SAE (hand-designed iF rule), FIXED:<x> (constant iF = x)
   IF:<path>       learned-iF TD3 policy (env/blend_env.py observation)
+  RES:<path>      residual policy: iF = SAE rule + learned correction (env/blend_env.py, mode residual)
   ACCEL_SUP:<path> the earlier acceleration TD3 policy inside RLCity with its supervisory layer,
                   as deployed (the raw-policy ablation is scripts/ablation_supervisor.py on the laptop)
 
@@ -56,6 +57,8 @@ def _city_for(ctrl):
         return BlendCity('FIXED', fixed_if=float(ctrl.split(':', 1)[1])), None, kind
     if kind == 'IF':
         return BlendCity('LEARNED'), ctrl.split(':', 1)[1], kind
+    if kind == 'RES':
+        return BlendCity('RESIDUAL'), ctrl.split(':', 1)[1], kind
     if kind == 'ACCEL_SUP':
         from simulation.rl_city import RLCity
 
@@ -99,7 +102,7 @@ def build(ctrl, sc):
     for i, car in enumerate(city.cars):
         car.is_rl = (policy_path is not None and i > 0 and not getattr(car, 'is_human', False))
         car.rl_action = 0.0
-        if kind == 'IF':
+        if kind in ('IF', 'RES'):
             car.integration_factor = 0.5   # same start as in training (env/blend_env.py)
     return city, params, policy_path, kind
 
@@ -174,9 +177,9 @@ class Events:
 
 
 def _obs(city, kind, params, policy):
-    if kind == 'IF':
+    if kind in ('IF', 'RES'):
         from env.blend_env import BlendTrafficEnv
-        return BlendTrafficEnv.city_obs(city, params['v_des'])
+        return BlendTrafficEnv.city_obs(city, params['v_des'], 'residual' if kind == 'RES' else 'learned')
     from env.accel_traffic_env import AccelTrafficEnv
     obs_dim = int(policy.observation_space.shape[0])
     o = AccelTrafficEnv.get_city_obs(city, params['v_des'], obs_dim=obs_dim)
@@ -246,7 +249,7 @@ def run_one(ctrl, sc):
                 excess.append(g - des)
                 exposed += int(g > des + EXPOSURE_MARGIN_M)
                 n_samples += 1
-            if getattr(car, 'integration_factor', None) is not None and kind in ('IF', 'SAE'):
+            if getattr(car, 'integration_factor', None) is not None and kind in ('IF', 'RES', 'SAE'):
                 iF_vals.append(car.integration_factor)
         if any(getattr(city.cars[i], 'just_collided_front', False) for i in ctl):
             coll_steps += 1

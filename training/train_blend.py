@@ -56,13 +56,17 @@ def main():
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--timesteps', type=int, default=300_000)
     ap.add_argument('--out', default='results/blend_v1')
+    ap.add_argument('--mode', default='learned', choices=['learned', 'residual'])
+    ap.add_argument('--energy-weight', type=float, default=None, help='override REWARD_WEIGHTS[energy]')
     a = ap.parse_args()
     torch.set_num_threads(1)
     out = ROOT / a.out
     (out / 'models').mkdir(parents=True, exist_ok=True)
     (out / 'logs').mkdir(parents=True, exist_ok=True)
     run = f'{out.name}_s{a.seed}'
-    env = BlendTrafficEnv(seed=a.seed)
+    if a.energy_weight is not None:
+        REWARD_WEIGHTS['energy'] = a.energy_weight
+    env = BlendTrafficEnv(seed=a.seed, mode=a.mode)
     h = HPARAMS
     model = TD3('MlpPolicy', env, learning_rate=h['learning_rate'], buffer_size=h['buffer_size'],
                 learning_starts=h['learning_starts'], batch_size=h['batch_size'], tau=h['tau'], gamma=h['gamma'],
@@ -76,7 +80,7 @@ def main():
     model.learn(total_timesteps=a.timesteps, callback=Logger(log))
     model.save(out / 'models' / f'{run}.zip')
     (out / 'logs' / f'{run}.meta.json').write_text(json.dumps(
-        {'seed': a.seed, 'timesteps': a.timesteps, 'hparams': h, 'reward_weights': REWARD_WEIGHTS,
+        {'seed': a.seed, 'timesteps': a.timesteps, 'mode': a.mode, 'hparams': h, 'reward_weights': REWARD_WEIGHTS,
          'train_minutes': round((time.time() - t0) / 60, 1)}, indent=1))
     print('saved', run, round((time.time() - t0) / 60, 1), 'min')
 

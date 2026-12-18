@@ -12,6 +12,8 @@ and the controllers differ only in where iF comes from:
     'SAE'      iF from City.calculate_integration_factor (the hand-designed rule of the SAE paper)
     'LEARNED'  iF = (rl_action + 1) / 2, set per car by a policy (rl_action in [-1, 1])
     'FIXED'    iF = fixed_if for every car
+    'RESIDUAL' iF = clip(iF_SAE + RESIDUAL_SCALE * rl_action, 0, 1): a learned correction on top of
+               the SAE rule (the SAE rule's own smoothed state is kept separately in car._sae_if)
 
 Lead car, human (IDM) cars, scripted cars and the trailing car are handled exactly as in City.
 All controllers share City's actuator model (0.40/0.60 command filter, 5 m/s^3 jerk limit,
@@ -26,7 +28,8 @@ import numpy as np
 
 from simulation.city import City
 
-CONTROLLERS = ('ACC', 'BCC', 'SAE', 'LEARNED', 'FIXED')
+RESIDUAL_SCALE = 0.5
+CONTROLLERS = ('ACC', 'BCC', 'SAE', 'LEARNED', 'FIXED', 'RESIDUAL')
 
 
 class BlendCity(City):
@@ -50,6 +53,7 @@ class BlendCity(City):
             car.is_rl = False
             car.integration_factor = 0.0 if self.controller == 'ACC' else 1.0
             car._rear_hold = None
+            car._sae_if = 1.0   # same start as the SAE controller
 
     # ------------------------------------------------------------------ #
     def _controlled(self, idx, car):
@@ -140,7 +144,12 @@ class BlendCity(City):
                     Gf = car_vel * Tr + ((fvel - car_vel) ** 2) / (2 * ae) + self.min_gap
                     Gr = vb * Tr + ((vb - car_vel) ** 2) / (2 * af) + self.min_gap
                     X = Gf + car.length + Gr
-                    iF = self.calculate_integration_factor(front_gap, back_gap, X, car, front, back, idx)
+                    if self.controller == 'RESIDUAL':
+                        car.integration_factor = car._sae_if      # SAE rule smooths its own state
+                        car._sae_if = self.calculate_integration_factor(front_gap, back_gap, X, car, front, back, idx)
+                        iF = float(np.clip(car._sae_if + RESIDUAL_SCALE * getattr(car, 'rl_action', 0.0), 0.0, 1.0))
+                    else:
+                        iF = self.calculate_integration_factor(front_gap, back_gap, X, car, front, back, idx)
                 car.integration_factor = iF
                 acc = (self.kd * (front_gap - desired_gap) + self.kv * (fvel - car_vel)
                        + iF * (self.kd * (desired_gap - back_gap) + self.kv * (vb - car_vel)))
