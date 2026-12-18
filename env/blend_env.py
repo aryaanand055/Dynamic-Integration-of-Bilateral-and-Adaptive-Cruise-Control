@@ -32,7 +32,9 @@ MODE_CONTROLLER = {'learned': 'LEARNED', 'residual': 'RESIDUAL', 'residual3': 'R
 REAR_SHAPED = ('residual3', 'mpc_if', 'mpc_res', 'accel')   # v3 rear-threat shaping + extra tailgaters
 # Lagrangian safety constraint (mode accel): reward -= lam * safety_cost, lam updated per episode by
 # dual ascent so that the mean per-step safety cost stays below LAG['target'].
-LAG = {'lr': 0.05, 'target': 0.002, 'lam0': 1.0, 'lam_max': 50.0}
+# v2 of the dual update (the first, lr 0.05/target 0.002 relative, drove lam to its cap within 100k
+# steps and the policy learned to stand still): absolute step, warm-up, lower cap.
+LAG = {'lr': 20.0, 'target': 0.01, 'lam0': 1.0, 'lam_max': 10.0, 'warmup_episodes': 30}
 # v3 (mode residual3): rear-threat shaping, applied only in that mode
 V3_REAR = {'ttc_thresh': 4.0, 'contact': 20.0, 'weight': 4.0, 'tailgater_extra_p': 0.10}
 N_CARS = 12
@@ -253,7 +255,8 @@ class BlendTrafficEnv(VecEnv):
         if done:
             if self.mode == 'accel' and self._ep_n:
                 viol = self._ep_safety / self._ep_n
-                self.lam = float(np.clip(self.lam + LAG['lr'] * (viol - LAG['target']) / LAG['target'], 0.0, LAG['lam_max']))
+                if self.episode > LAG['warmup_episodes']:
+                    self.lam = float(np.clip(self.lam + LAG['lr'] * (viol - LAG['target']), 0.0, LAG['lam_max']))
             self._ep_safety, self._ep_n = 0.0, 0
             for j in range(N_AGENTS):
                 infos[j]['terminal_observation'] = obs[j]
@@ -283,6 +286,9 @@ class BlendTrafficEnv(VecEnv):
             g = min(city.ring_gap(car.pos, front.pos, front.length, L), getattr(car, '_raw_front_gap', 1e9))
             des = city.min_dis + v * city.reaction_time
             balloon = max(0.0, (g - des - 10.0) / 20.0) ** 2 if v > 3.0 else 0.0
+            if self.mode == 'accel' and v <= 3.0 and front.velocity > v + 2.0:
+                # pure-acceleration policy only: standing still while the car ahead drives away
+                balloon += max(0.0, (g - des) / 20.0) ** 2
             fs = 0.0
             if car.just_collided_front:
                 fs += 10.0
