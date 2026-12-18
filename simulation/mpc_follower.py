@@ -1,21 +1,29 @@
 """
-mpc_follower.py: a linear model-predictive car-following controller (ACC-MPC), used as a baseline.
+mpc_follower.py: linear model-predictive car-following controllers.
 
-Formulation (decentralised, one QP per car per step, front car only, as in standard ACC-MPC):
+MPCFollower (baseline 'MPC') - decentralised ACC-MPC on the front car only, and its bilateral
+extension (iF > 0) used by the learned controllers:
 
-    state  x = [e, dv, a, v]   e = s - (d0 + h v) gap error, dv = v_front - v, a = ego acceleration
-    model  e'  = e + dv dt - h a dt
-           dv' = dv - a dt                (front car predicted at constant speed)
-           a'  = (1 - alpha) a + alpha u  (the simulator's 0.40/0.60 command filter, alpha = 0.4)
+    state  x = [e, dv, a, v, gr, dvr]
+           e  = s - (d0 + h v)    front gap error        dv  = v_front - v
+           gr = rear gap           dvr = v_rear - v      a   = ego acceleration
+    model  e'  = e + dv dt - h a dt     dv'  = dv - a dt    (front car at constant speed)
+           a'  = (1 - alpha) a + alpha u                    (simulator's 0.40/0.60 command filter)
            v'  = v + a dt
-    cost   sum_k  q_e e_k^2 + q_v dv_k^2 + r_u u_k^2 + r_d (u_k - u_{k-1})^2 + rho * slack_k^2
-    s.t.   min_a <= u_k <= max_a
-           s_k = e_k + d0 + h v_k >= s_min - slack_k,  slack_k >= 0   (soft minimum gap)
-           v_k >= 0 (soft through the same slack is not needed: handled by the velocity floor)
+           gr' = gr - dvr dt            dvr' = dvr - a dt   (rear car at constant speed)
+    cost   sum_k  q_e e^2 + q_v dv^2 + r_u u^2 + r_d (du)^2 + rho slack^2
+                  + iF [ q_b (s_k - gr_k)^2 + q_r dvr_k^2 ]     <- bilateral (BCC) term, weight iF
+    s.t.   min_a <= u_k <= max_a,   s_k >= s_min - slack_k,  slack_k >= 0
 
-The first input u_0 is applied through the same actuator model as every other controller
-(BlendCity._actuate), so MPC gets no extra filtering or supervisor.
-Solved with OSQP in condensed form; P is constant, only q and the bounds change per step.
+iF = 0 is exactly the front-only ACC-MPC baseline. The bilateral term is the MPC analogue of the
+BCC law: balance the front and rear gaps and match the rear car's speed.
+
+Residual mode (correction delta, m/s^2): a second QP with the extra cost w_c (u_0 - (u_nom + delta))^2,
+where u_nom is the first input of the nominal plan. The gap constraint stays in the QP, so the
+learned correction cannot push the plan through the minimum-gap constraint (a predictive safety
+filter, no hand-built supervisor). The command goes through the same actuator model as every
+other controller.
+Solved with OSQP in condensed form.
 """
 import numpy as np
 import scipy.sparse as sp
@@ -25,8 +33,9 @@ try:
 except ImportError:  # pragma: no cover
     osqp = None
 
-# weights chosen by scripts/tune_mpc.py on training-distribution scenarios (candidate "vel")
-DEFAULT_MPC = dict(N=30, q_e=0.5, q_v=4.0, r_u=0.5, r_d=4.0, rho=1e4, s_min_extra=1.0, alpha=0.4)
+# front-only weights chosen by scripts/tune_mpc.py on training-distribution scenarios (candidate "vel")
+DEFAULT_MPC = dict(N=30, q_e=0.5, q_v=4.0, r_u=0.5, r_d=4.0, rho=1e4, s_min_extra=1.0, alpha=0.4,
+                   q_b=0.5, q_r=4.0, w_c=50.0)
 
 
 class MPCFollower:
@@ -39,57 +48,93 @@ class MPCFollower:
         self.dt, self.d0, self.h = dt, d0, h
         self.min_a, self.max_a = min_a, max_a
         self.s_min = min_gap + p['s_min_extra']
-        N, al = p['N'], p['alpha']
-        A = np.array([[1, dt, -h * dt, 0],
-                      [0, 1, -dt, 0],
-                      [0, 0, 1 - al, 0],
-                      [0, 0, dt, 1]], dtype=float)
-        B = np.array([0, 0, al, 0], dtype=float)
-        # prediction matrices: x_k = Phi_k x0 + Gam_k u   (k = 1..N)
-        self.Phi = np.zeros((N, 4, 4))
-        self.Gam = np.zeros((N, 4, N))
-        Ak = np.eye(4)
+        N, al = int(p['N']), p['alpha']
+        self.N = N
+        A = np.array([[1, dt, -h * dt, 0, 0, 0],
+                      [0, 1, -dt, 0, 0, 0],
+                      [0, 0, 1 - al, 0, 0, 0],
+                      [0, 0, dt, 1, 0, 0],
+                      [0, 0, 0, 0, 1, -dt],
+                      [0, 0, -dt, 0, 0, 1]], dtype=float)
+        B = np.array([0, 0, al, 0, 0, 0], dtype=float)
+        nx = 6
+        self.Phi = np.zeros((N, nx, nx))
+        self.Gam = np.zeros((N, nx, N))
+        Ak = np.eye(nx)
+        Apow = [np.eye(nx)]
+        for _ in range(N):
+            Apow.append(A @ Apow[-1])
         for k in range(N):
             Ak = A @ Ak
             self.Phi[k] = Ak
             for j in range(k + 1):
-                self.Gam[k, :, j] = np.linalg.matrix_power(A, k - j) @ B
-        Ge = self.Gam[:, 0, :]
-        Gv = self.Gam[:, 1, :]
-        D = np.eye(N) - np.eye(N, k=-1)                       # u_k - u_{k-1}
-        Pu = 2 * (p['q_e'] * Ge.T @ Ge + p['q_v'] * Gv.T @ Gv + p['r_u'] * np.eye(N) + p['r_d'] * D.T @ D)
-        P = np.zeros((2 * N, 2 * N))
-        P[:N, :N] = Pu
-        P[N:, N:] = 2 * p['rho'] * np.eye(N)
-        self.Ge, self.Gv, self.D = Ge, Gv, D
-        # gap s_k = e_k + d0 + h v_k  ->  row = Gam_e + h Gam_v(speed)
-        self.Gs = self.Gam[:, 0, :] + h * self.Gam[:, 3, :]
+                self.Gam[k, :, j] = Apow[k - j] @ B
+        Ge, Gv = self.Gam[:, 0, :], self.Gam[:, 1, :]
+        Gs = self.Gam[:, 0, :] + h * self.Gam[:, 3, :]          # front gap s_k
+        Gb = Gs - self.Gam[:, 4, :]                              # balance s_k - gr_k
+        Gr = self.Gam[:, 5, :]                                   # dvr_k
+        self.Ge, self.Gv, self.Gs, self.Gb, self.Gr = Ge, Gv, Gs, Gb, Gr
+        self.D = np.eye(N) - np.eye(N, k=-1)
+        Pu0 = 2 * (p['q_e'] * Ge.T @ Ge + p['q_v'] * Gv.T @ Gv + p['r_u'] * np.eye(N) + p['r_d'] * self.D.T @ self.D)
+        Pu1 = 2 * (p['q_b'] * Gb.T @ Gb + p['q_r'] * Gr.T @ Gr)
+        self.P0 = np.zeros((2 * N, 2 * N)); self.P0[:N, :N] = Pu0; self.P0[N:, N:] = 2 * p['rho'] * np.eye(N)
+        self.P1 = np.zeros((2 * N, 2 * N)); self.P1[:N, :N] = Pu1
+        self.Pc = np.zeros((2 * N, 2 * N)); self.Pc[0, 0] = 2 * p['w_c']
+        mask = sp.csc_matrix(np.triu(np.ones((2 * N, 2 * N))))
+        mask.sort_indices()
+        self._rows = mask.indices
+        self._cols = np.repeat(np.arange(2 * N), np.diff(mask.indptr))
+        self._mask = mask
         Acon = np.zeros((3 * N, 2 * N))
-        Acon[:N, :N] = np.eye(N)                  # input bounds
-        Acon[N:2 * N, :N] = self.Gs               # gap + slack >= s_min
+        Acon[:N, :N] = np.eye(N)
+        Acon[N:2 * N, :N] = Gs
         Acon[N:2 * N, N:] = np.eye(N)
-        Acon[2 * N:, N:] = np.eye(N)              # slack >= 0
-        self.N = N
+        Acon[2 * N:, N:] = np.eye(N)
         self.solver = osqp.OSQP()
-        self.solver.setup(P=sp.csc_matrix(np.triu(P)), q=np.zeros(2 * N), A=sp.csc_matrix(Acon),
-                          l=np.zeros(3 * N), u=np.zeros(3 * N), verbose=False, warm_start=True,
-                          eps_abs=1e-4, eps_rel=1e-4, max_iter=4000, polish=False)
+        P = mask.copy(); P.data = self.P0[self._rows, self._cols]
+        self.solver.setup(P=P, q=np.zeros(2 * N), A=sp.csc_matrix(Acon), l=np.zeros(3 * N), u=np.zeros(3 * N),
+                          verbose=False, warm_start=True, eps_abs=1e-4, eps_rel=1e-4, max_iter=4000, polish=False)
+        self._Pkey = (0.0, False)
 
-    def command(self, gap, v, v_front, a, u_prev):
+    def _set_P(self, iF, resid):
+        key = (round(iF, 4), resid)
+        if key != self._Pkey:
+            M = self.P0 + iF * self.P1 + (self.Pc if resid else 0.0)
+            self.solver.update(Px=M[self._rows, self._cols])
+            self._Pkey = key
+
+    def command(self, gap, v, v_front, a, u_prev, rear_gap=None, v_rear=None, iF=0.0, delta=None):
+        """First optimal input. iF weights the bilateral term (needs rear_gap, v_rear).
+        delta (m/s^2): learned correction applied through the second, constrained QP."""
         N, p = self.N, self.p
-        x0 = np.array([gap - (self.d0 + self.h * v), v_front - v, a, v])
+        if rear_gap is None or v_rear is None:
+            iF, rear_gap, v_rear = 0.0, 50.0, v
+        x0 = np.array([gap - (self.d0 + self.h * v), v_front - v, a, v, rear_gap, v_rear - v])
         fe = self.Phi[:, 0, :] @ x0
         fv = self.Phi[:, 1, :] @ x0
-        fs = self.Phi[:, 0, :] @ x0 + self.h * (self.Phi[:, 3, :] @ x0) + self.d0
-        d0vec = np.zeros(N)
-        d0vec[0] = u_prev
-        qu = 2 * (p['q_e'] * self.Ge.T @ fe + p['q_v'] * self.Gv.T @ fv - p['r_d'] * self.D.T @ d0vec)
+        fs = fe + self.h * (self.Phi[:, 3, :] @ x0) + self.d0
+        fb = fs - self.Phi[:, 4, :] @ x0
+        fr = self.Phi[:, 5, :] @ x0
+        dp = np.zeros(N); dp[0] = u_prev
+        qu = 2 * (p['q_e'] * self.Ge.T @ fe + p['q_v'] * self.Gv.T @ fv - p['r_d'] * self.D.T @ dp
+                  + iF * (p['q_b'] * self.Gb.T @ fb + p['q_r'] * self.Gr.T @ fr))
         q = np.concatenate([qu, np.zeros(N)])
-        inf = 1e9
         l = np.concatenate([np.full(N, self.min_a), self.s_min - fs, np.zeros(N)])
-        u = np.concatenate([np.full(N, self.max_a), np.full(N, inf), np.full(N, inf)])
+        u = np.concatenate([np.full(N, self.max_a), np.full(N, 1e9), np.full(N, 1e9)])
+        self._set_P(iF, False)
         self.solver.update(q=q, l=l, u=u)
         res = self.solver.solve()
-        if res.x is None or not np.all(np.isfinite(res.x[:1])):
+        if res.x is None or not np.isfinite(res.x[0]):
             return self.min_a if gap < self.s_min else 0.0
-        return float(np.clip(res.x[0], self.min_a, self.max_a))
+        u_nom = float(np.clip(res.x[0], self.min_a, self.max_a))
+        self.last_nominal = u_nom
+        if delta is None:
+            return u_nom
+        target = float(np.clip(u_nom + delta, self.min_a, self.max_a))
+        q2 = q.copy(); q2[0] -= 2 * p['w_c'] * target
+        self._set_P(iF, True)
+        self.solver.update(q=q2)
+        res2 = self.solver.solve()
+        if res2.x is None or not np.isfinite(res2.x[0]):
+            return u_nom
+        return float(np.clip(res2.x[0], self.min_a, self.max_a))

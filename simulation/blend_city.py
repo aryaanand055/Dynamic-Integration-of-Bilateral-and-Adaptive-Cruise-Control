@@ -16,6 +16,12 @@ and the controllers differ only in where iF comes from:
                the SAE rule (the SAE rule's own smoothed state is kept separately in car._sae_if)
     'MPC'      not a blend: linear ACC-MPC on the front car only (simulation/mpc_follower.py),
                baseline; its command goes through the same actuator model
+    'MPC_IF'   bilateral MPC: the BCC term in the MPC cost is weighted by iF = (rl_action + 1) / 2
+               (fixed_if is used instead when no policy sets rl_action: see mpc_fixed)
+    'ACCEL'    pure learned acceleration: u = rl_action mapped to [min_a, max_a] (0 -> 0 m/s^2);
+               no MPC, no supervisor, same actuator model
+    'MPC_RES'  front-only MPC plus a learned correction RES_ACC_SCALE * rl_action (m/s^2) applied
+               through the MPC's constrained QP (predictive safety filter)
 
 Lead car, human (IDM) cars, scripted cars and the trailing car are handled exactly as in City.
 All controllers share City's actuator model (0.40/0.60 command filter, 5 m/s^3 jerk limit,
@@ -31,7 +37,8 @@ import numpy as np
 from simulation.city import City
 
 RESIDUAL_SCALE = 0.5
-CONTROLLERS = ('ACC', 'BCC', 'SAE', 'LEARNED', 'FIXED', 'RESIDUAL', 'MPC')
+CONTROLLERS = ('ACC', 'BCC', 'SAE', 'LEARNED', 'FIXED', 'RESIDUAL', 'MPC', 'MPC_IF', 'MPC_RES', 'MPC_FIXED', 'ACCEL')
+RES_ACC_SCALE = 1.5
 
 
 class BlendCity(City):
@@ -56,7 +63,7 @@ class BlendCity(City):
             car.integration_factor = 0.0 if self.controller == 'ACC' else 1.0
             car._rear_hold = None
             car._sae_if = 1.0   # same start as the SAE controller
-        if self.controller == 'MPC':
+        if self.controller.startswith('MPC'):
             from simulation.mpc_follower import MPCFollower
             self._mpc = MPCFollower(self.dt, self.min_dis, self.reaction_time, self.min_a, self.max_a,
                                     self.min_gap, **getattr(self, 'mpc_params', {}))
@@ -139,6 +146,23 @@ class BlendCity(City):
                 car.integration_factor = 0.0
             elif self.controller == 'MPC':
                 acc = self._mpc.command(front_gap, car_vel, fvel, last_acc, prev_cmd)
+            elif self.controller in ('MPC_IF', 'MPC_FIXED'):
+                back_gap, vb = self.rear_measurement(car, back, car_states)
+                if self.controller == 'MPC_FIXED':
+                    iF = self.fixed_if
+                else:
+                    iF = float(np.clip((getattr(car, 'rl_action', 0.0) + 1.0) / 2.0, 0.0, 1.0))
+                car.integration_factor = iF
+                acc = self._mpc.command(front_gap, car_vel, fvel, last_acc, prev_cmd,
+                                        rear_gap=back_gap, v_rear=vb, iF=iF)
+            elif self.controller == 'ACCEL':
+                u = float(np.clip(getattr(car, 'rl_action', 0.0), -1.0, 1.0))
+                acc = u * self.max_a if u > 0 else -u * self.min_a
+            elif self.controller == 'MPC_RES':
+                back_gap, vb = self.rear_measurement(car, back, car_states)   # keeps sensor state identical
+                acc = self._mpc.command(front_gap, car_vel, fvel, last_acc, prev_cmd,
+                                        delta=RES_ACC_SCALE * float(getattr(car, 'rl_action', 0.0)))
+                car._mpc_nominal = self._mpc.last_nominal
             else:
                 back_gap, vb = self.rear_measurement(car, back, car_states)
                 if self.controller == 'BCC':

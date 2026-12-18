@@ -59,6 +59,11 @@ def _city_for(ctrl):
             city.mpc_params = {k: float(v) if k != 'N' else int(v)
                                for k, v in (kv.split('=') for kv in ctrl.split(':', 1)[1].split(','))}
         return city, None, kind
+    if kind in ('MIF', 'MRES', 'ACL'):     # learned A / B / C
+        ctrl_name = {'MIF': 'MPC_IF', 'MRES': 'MPC_RES', 'ACL': 'ACCEL'}[kind]
+        return BlendCity(ctrl_name), ctrl.split(':', 1)[1], kind
+    if kind == 'MPCF':                       # MPC with fixed bilateral weight, e.g. MPCF:0.5
+        return BlendCity('MPC_FIXED', fixed_if=float(ctrl.split(':', 1)[1])), None, kind
     if kind == 'FIXED':
         return BlendCity('FIXED', fixed_if=float(ctrl.split(':', 1)[1])), None, kind
     if kind == 'IF':
@@ -108,7 +113,7 @@ def build(ctrl, sc):
     for i, car in enumerate(city.cars):
         car.is_rl = (policy_path is not None and i > 0 and not getattr(car, 'is_human', False))
         car.rl_action = 0.0
-        if kind in ('IF', 'RES'):
+        if kind in ('IF', 'RES', 'MIF'):
             car.integration_factor = 0.5   # same start as in training (env/blend_env.py)
     return city, params, policy_path, kind
 
@@ -183,6 +188,9 @@ class Events:
 
 
 def _obs(city, kind, params, policy):
+    if kind in ('MIF', 'MRES', 'ACL'):
+        from env.blend_env import BlendTrafficEnv
+        return BlendTrafficEnv.city_obs(city, params['v_des'], {'MIF': 'mpc_if', 'MRES': 'mpc_res', 'ACL': 'accel'}[kind])
     if kind in ('IF', 'RES'):
         from env.blend_env import BlendTrafficEnv
         mode = 'learned'
@@ -258,7 +266,7 @@ def run_one(ctrl, sc):
                 excess.append(g - des)
                 exposed += int(g > des + EXPOSURE_MARGIN_M)
                 n_samples += 1
-            if getattr(car, 'integration_factor', None) is not None and kind in ('IF', 'RES', 'SAE'):
+            if getattr(car, 'integration_factor', None) is not None and kind in ('IF', 'RES', 'SAE', 'MIF', 'MPCF'):
                 iF_vals.append(car.integration_factor)
         if any(getattr(city.cars[i], 'just_collided_front', False) for i in ctl):
             coll_steps += 1

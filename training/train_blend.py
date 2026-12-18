@@ -44,6 +44,7 @@ class Logger(BaseCallback):
         self.n += 1
         if self.n % 2000 == 0:
             row = {'timesteps': self.num_timesteps, 'elapsed_s': round(time.time() - self.t0),
+                   'lam': round(getattr(env, 'lam', 0.0), 3),
                    **{k: round(v / 2000, 4) for k, v in self.acc.items()}}
             with open(self.path, 'a') as f:
                 f.write(json.dumps(row) + '\n')
@@ -56,7 +57,7 @@ def main():
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--timesteps', type=int, default=300_000)
     ap.add_argument('--out', default='results/blend_v1')
-    ap.add_argument('--mode', default='learned', choices=['learned', 'residual', 'residual3'])
+    ap.add_argument('--mode', default='learned', choices=['learned', 'residual', 'residual3', 'mpc_if', 'mpc_res', 'accel'])
     ap.add_argument('--energy-weight', type=float, default=None, help='override REWARD_WEIGHTS[energy]')
     a = ap.parse_args()
     torch.set_num_threads(1)
