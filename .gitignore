@@ -12,3 +12,4 @@ logs/*.txt
 results/*/models/
 results/*/logs/
 results/*/ckpt/
+evaluation/blend_results/*.cache.jsonl

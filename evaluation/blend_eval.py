@@ -368,14 +368,27 @@ def main():
     ap.add_argument('--out', default='evaluation/blend_results/results.json')
     a = ap.parse_args()
     scen = get_suite(a.suite, a.per_family, a.random)
-    jobs = [(s['id'], c, s) for s in scen for c in a.ctrls]
     res = {s['id']: {} for s in scen}
+    # per-job cache (out + '.cache.jsonl'): an interrupted evaluation resumes where it stopped
+    cache = Path(a.out + '.cache.jsonl')
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    if cache.exists():
+        for line in cache.read_text().splitlines():
+            try:
+                sid, c, r = json.loads(line)
+            except ValueError:
+                continue
+            if sid in res and c in a.ctrls:
+                res[sid][c] = r
+    jobs = [(s['id'], c, s) for s in scen for c in a.ctrls if c not in res[s['id']]]
     t0 = time.time()
-    with ProcessPoolExecutor(max_workers=a.workers) as ex:
+    with ProcessPoolExecutor(max_workers=a.workers) as ex, open(cache, 'a') as cf:
         for n, f in enumerate(as_completed([ex.submit(_job, j) for j in jobs]), 1):
             sid, c, r = f.result()
             res[sid][c] = r
-            if n % 20 == 0 or n == len(jobs):
+            cf.write(json.dumps([sid, c, r], default=float) + '\n')
+            cf.flush()
+            if n % 20 == 0 or n == len(jobs):  # noqa
                 print(f'[{n}/{len(jobs)} {time.time() - t0:5.0f}s]', flush=True)
     fams = sorted({s['family'] for s in scen})
     summ = {'all': summarize(res, a.ctrls, scen)}
