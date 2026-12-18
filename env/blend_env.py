@@ -24,6 +24,10 @@ from evaluation.bcc_stress_scenarios import make_scenario, FAMILIES as STRESS_FA
 
 OBS_DIM = 8
 OBS_DIM_RESIDUAL = 9   # + the SAE rule's current iF
+OBS_DIM_RESIDUAL3 = 10  # + rear inverse time-to-collision (closing speed / rear gap)
+MODES = ('learned', 'residual', 'residual3')
+# v3 (mode residual3): rear-threat shaping, applied only in that mode
+V3_REAR = {'ttc_thresh': 4.0, 'contact': 20.0, 'weight': 4.0, 'tailgater_extra_p': 0.10}
 N_CARS = 12
 N_AGENTS = N_CARS - 2          # cars 1..10; car 11 is the trailing car (plain ACC or scripted)
 DT = 0.1
@@ -74,9 +78,14 @@ def _hard_brake(rng, dur):
     return [(0.0, v), (t0, v), (t1, v_low), (t1 + rng.uniform(3, 10), v_low), (t1 + 20, v), (dur + 5, v)], v
 
 
-def training_scenario(rng, k):
-    """One training episode. 45 % base lead families, 55 % BCC stress families."""
-    if rng.random() < 0.45:
+def training_scenario(rng, k, extra_tailgater_p=0.0):
+    """One training episode. 45 % base lead families, 55 % BCC stress families.
+    extra_tailgater_p (v3): probability of forcing a tailgater episode first."""
+    if extra_tailgater_p > 0 and rng.random() < extra_tailgater_p:
+        sc = make_scenario('tailgater', rng, k)
+        sc['car_number'] = N_CARS
+        sc['id'] = f'train_{k}'
+    elif rng.random() < 0.45:
         fam = str(rng.choice(BASE_FAMILIES))
         prof, vmax = {'wave': _wave, 'stop_go': _stop_go, 'speed_changes': _speed_changes,
                       'hard_brake': _hard_brake}[fam](rng, EP_SECONDS)
@@ -111,10 +120,10 @@ def training_scenario(rng, k):
 
 class BlendTrafficEnv(VecEnv):
     def __init__(self, seed=0, mode='learned'):
-        assert mode in ('learned', 'residual')
+        assert mode in MODES
         self.mode = mode
         self.num_rl_cars = N_AGENTS
-        dim = OBS_DIM_RESIDUAL if mode == 'residual' else OBS_DIM
+        dim = {'learned': OBS_DIM, 'residual': OBS_DIM_RESIDUAL, 'residual3': OBS_DIM_RESIDUAL3}[mode]
         super().__init__(N_AGENTS, spaces.Box(-np.inf, np.inf, (dim,), np.float32),
                          spaces.Box(-1.0, 1.0, (1,), np.float32))
         self.rng = np.random.default_rng(TRAIN_SEED + 7919 * int(seed))
@@ -150,16 +159,20 @@ class BlendTrafficEnv(VecEnv):
             car._obs_rear_prev = g_r
             car._obs_innov = 0.9 * getattr(car, '_obs_innov', 0.0) + 0.1 * innov
             rear_gap_err, rear_dv = (g_r - des) / 10.0, (bv - v) / 4.0
+            rear_ittc = min(3.0, max(0.0, bv - v) / max(g_r, 0.5))
         else:
             rear_gap_err, rear_dv = 0.0, 0.0
+            rear_ittc = 0.0
             car._obs_innov = 0.0
         o = np.array([np.clip((g_f - des) / 10.0, -3, 3), (fv - v) / 4.0,
                       np.clip(rear_gap_err, -3, 3), rear_dv,
                       v / 20.0, car.acceleration / 3.0,
                       min(3.0, getattr(car, '_obs_innov', 0.0) / 10.0),
                       2.0 * getattr(car, 'integration_factor', 0.5) - 1.0], dtype=np.float32)
-        if mode == 'residual':
+        if mode in ('residual', 'residual3'):
             o = np.append(o, np.float32(2.0 * getattr(car, '_sae_if', 1.0) - 1.0))
+        if mode == 'residual3':
+            o = np.append(o, np.float32(rear_ittc))
         return o
 
     @classmethod
@@ -173,13 +186,14 @@ class BlendTrafficEnv(VecEnv):
     def reset(self):
         from evaluation.blend_eval import Events
         from simulation.config import DEFAULT_SIM_PARAMS
-        self.sc = training_scenario(self.rng, self.episode)
+        self.sc = training_scenario(self.rng, self.episode,
+                                    V3_REAR['tailgater_extra_p'] if self.mode == 'residual3' else 0.0)
         self.episode += 1
         p = dict(DEFAULT_SIM_PARAMS)
         p.update(self.sc['params'])
         p.update(v_des=self.sc['v_des'], car_number=N_CARS, max_v=32.0)
         self.params = p
-        city = BlendCity('RESIDUAL' if self.mode == 'residual' else 'LEARNED')
+        city = BlendCity('LEARNED' if self.mode == 'learned' else 'RESIDUAL')
         args = [p[k] for k in ['car_number', 'kd', 'kv', 'kc', 'v_des', 'max_v', 'min_v', 'min_dis',
                                'reaction_time', 'headway_time', 'max_a', 'min_a', 'min_gap']]
         city.init(*args, dt=DT, sensor_delay=self.sc.get('sensor_delay', 0.0),
@@ -266,10 +280,14 @@ class BlendTrafficEnv(VecEnv):
             if back is not None and idx < len(city.cars) - 1:
                 gr = city.ring_gap(back.pos, car.pos, car.length, L)
                 cr = back.velocity - v
+                v3 = self.mode == 'residual3'
                 if car.just_collided_rear:
-                    rs += 5.0
+                    rs += V3_REAR['contact'] if v3 else 5.0
+                th = V3_REAR['ttc_thresh'] if v3 else 2.5
                 if cr > 0.1 and gr > 0:
-                    rs += max(0.0, (2.5 - gr / cr) / 2.5) ** 2
+                    rs += max(0.0, (th - gr / cr) / th) ** 2
+                if v3:
+                    rs *= V3_REAR['weight'] / W['rear_safety']
             # wave: amplifying the leader's acceleration
             wv = max(0.0, a * a - front.acceleration ** 2) / 9.0
             parts = {'energy': e, 'comfort': c, 'balloon': balloon, 'front_safety': fs, 'rear_safety': rs, 'wave': wv}

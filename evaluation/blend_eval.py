@@ -53,6 +53,12 @@ def _city_for(ctrl):
     kind = ctrl.split(':', 1)[0]
     if kind in ('ACC', 'BCC', 'SAE'):
         return BlendCity(kind), None, kind
+    if kind == 'MPC':
+        city = BlendCity('MPC')
+        if ':' in ctrl:   # MPC:q_e=1,q_v=2,... (weights override simulation/mpc_follower.DEFAULT_MPC)
+            city.mpc_params = {k: float(v) if k != 'N' else int(v)
+                               for k, v in (kv.split('=') for kv in ctrl.split(':', 1)[1].split(','))}
+        return city, None, kind
     if kind == 'FIXED':
         return BlendCity('FIXED', fixed_if=float(ctrl.split(':', 1)[1])), None, kind
     if kind == 'IF':
@@ -179,7 +185,10 @@ class Events:
 def _obs(city, kind, params, policy):
     if kind in ('IF', 'RES'):
         from env.blend_env import BlendTrafficEnv
-        return BlendTrafficEnv.city_obs(city, params['v_des'], 'residual' if kind == 'RES' else 'learned')
+        mode = 'learned'
+        if kind == 'RES':
+            mode = 'residual3' if int(policy.observation_space.shape[0]) == 10 else 'residual'
+        return BlendTrafficEnv.city_obs(city, params['v_des'], mode)
     from env.accel_traffic_env import AccelTrafficEnv
     obs_dim = int(policy.observation_space.shape[0])
     o = AccelTrafficEnv.get_city_obs(city, params['v_des'], obs_dim=obs_dim)

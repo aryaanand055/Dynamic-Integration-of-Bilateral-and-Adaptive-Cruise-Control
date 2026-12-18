@@ -14,6 +14,8 @@ and the controllers differ only in where iF comes from:
     'FIXED'    iF = fixed_if for every car
     'RESIDUAL' iF = clip(iF_SAE + RESIDUAL_SCALE * rl_action, 0, 1): a learned correction on top of
                the SAE rule (the SAE rule's own smoothed state is kept separately in car._sae_if)
+    'MPC'      not a blend: linear ACC-MPC on the front car only (simulation/mpc_follower.py),
+               baseline; its command goes through the same actuator model
 
 Lead car, human (IDM) cars, scripted cars and the trailing car are handled exactly as in City.
 All controllers share City's actuator model (0.40/0.60 command filter, 5 m/s^3 jerk limit,
@@ -29,7 +31,7 @@ import numpy as np
 from simulation.city import City
 
 RESIDUAL_SCALE = 0.5
-CONTROLLERS = ('ACC', 'BCC', 'SAE', 'LEARNED', 'FIXED', 'RESIDUAL')
+CONTROLLERS = ('ACC', 'BCC', 'SAE', 'LEARNED', 'FIXED', 'RESIDUAL', 'MPC')
 
 
 class BlendCity(City):
@@ -54,6 +56,12 @@ class BlendCity(City):
             car.integration_factor = 0.0 if self.controller == 'ACC' else 1.0
             car._rear_hold = None
             car._sae_if = 1.0   # same start as the SAE controller
+        if self.controller == 'MPC':
+            from simulation.mpc_follower import MPCFollower
+            self._mpc = MPCFollower(self.dt, self.min_dis, self.reaction_time, self.min_a, self.max_a,
+                                    self.min_gap, **getattr(self, 'mpc_params', {}))
+            for car in self.cars:
+                car.integration_factor = 0.0
 
     # ------------------------------------------------------------------ #
     def _controlled(self, idx, car):
@@ -129,6 +137,8 @@ class BlendCity(City):
                 else:
                     acc = self.kd * (front_gap - desired_gap) + self.kv * (fvel - car_vel)
                 car.integration_factor = 0.0
+            elif self.controller == 'MPC':
+                acc = self._mpc.command(front_gap, car_vel, fvel, last_acc, prev_cmd)
             else:
                 back_gap, vb = self.rear_measurement(car, back, car_states)
                 if self.controller == 'BCC':

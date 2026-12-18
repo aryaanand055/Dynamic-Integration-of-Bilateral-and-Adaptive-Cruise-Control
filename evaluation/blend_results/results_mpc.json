@@ -1,0 +1,3383 @@
+{
+ "ctrls": [
+  "BCC",
+  "MPC"
+ ],
+ "suite": "both",
+ "results": {
+  "rear_slowdown_00": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 18.85352049601954,
+    "min_ttc_s": 8.86978447480952,
+    "mean_abs_jerk": 0.09442310993660662,
+    "energy_kwh_per_car": 0.1440159934998409,
+    "mean_speed": 15.576969633736612,
+    "lead_mean_speed": 17.88579269646043,
+    "mean_excess_gap_m": 14.991749292080254,
+    "cutin_exposure_pct": 51.175824175824175,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.3
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 19.299230724012205,
+    "min_ttc_s": 10.001168896775221,
+    "mean_abs_jerk": 0.04478613129187371,
+    "energy_kwh_per_car": 0.13343750862891557,
+    "mean_speed": 18.034318607432375,
+    "lead_mean_speed": 17.88579269646043,
+    "mean_excess_gap_m": -0.010032993498722385,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.6
+   }
+  },
+  "rear_slowdown_01": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 16.331038639339226,
+    "min_ttc_s": 7.754681008776151,
+    "mean_abs_jerk": 0.0934033557453802,
+    "energy_kwh_per_car": 0.10352348785901677,
+    "mean_speed": 13.780404635750424,
+    "lead_mean_speed": 15.080309436612973,
+    "mean_excess_gap_m": 9.778522200328842,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 16.78106916371007,
+    "min_ttc_s": 8.772359429750793,
+    "mean_abs_jerk": 0.04561019657508628,
+    "energy_kwh_per_car": 0.1025955821454097,
+    "mean_speed": 15.226145178984952,
+    "lead_mean_speed": 15.080309436612973,
+    "mean_excess_gap_m": -0.011282644516525449,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.5
+   }
+  },
+  "rear_slowdown_02": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 19.872576925997237,
+    "min_ttc_s": 9.32027467522167,
+    "mean_abs_jerk": 0.09249610982494956,
+    "energy_kwh_per_car": 0.19757829152022086,
+    "mean_speed": 20.159694687030342,
+    "lead_mean_speed": 21.95256192067248,
+    "mean_excess_gap_m": 11.093205439277703,
+    "cutin_exposure_pct": 12.527472527472527,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 20.321125356171592,
+    "min_ttc_s": 10.509523185935869,
+    "mean_abs_jerk": 0.04532495186293363,
+    "energy_kwh_per_car": 0.1899669191687411,
+    "mean_speed": 22.099320747474927,
+    "lead_mean_speed": 21.95256192067248,
+    "mean_excess_gap_m": -0.010852383515625489,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.4
+   }
+  },
+  "rear_slowdown_03": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 17.520804537493177,
+    "min_ttc_s": 8.280636056638151,
+    "mean_abs_jerk": 0.17912793610203911,
+    "energy_kwh_per_car": 0.15643665331388862,
+    "mean_speed": 14.526441187946887,
+    "lead_mean_speed": 16.021808384040476,
+    "mean_excess_gap_m": 13.63081570166279,
+    "cutin_exposure_pct": 39.464285714285715,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.1
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 17.9684038358198,
+    "min_ttc_s": 9.351310545309328,
+    "mean_abs_jerk": 0.0535444889277808,
+    "energy_kwh_per_car": 0.11283647133153837,
+    "mean_speed": 16.11653328415417,
+    "lead_mean_speed": 16.021808384040476,
+    "mean_excess_gap_m": -0.010577702768310075,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.8
+   }
+  },
+  "rear_slowdown_04": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 16.26081719729109,
+    "min_ttc_s": 7.723638496732253,
+    "mean_abs_jerk": 0.07452379540851924,
+    "energy_kwh_per_car": 0.09283100107018485,
+    "mean_speed": 13.340541395430295,
+    "lead_mean_speed": 14.360341174485137,
+    "mean_excess_gap_m": 8.571367663225244,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 16.699736065174648,
+    "min_ttc_s": 8.714222660013172,
+    "mean_abs_jerk": 0.04369771127880681,
+    "energy_kwh_per_car": 0.09495060148563053,
+    "mean_speed": 14.512529565988896,
+    "lead_mean_speed": 14.360341174485137,
+    "mean_excess_gap_m": -0.008352373440304863,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.5
+   }
+  },
+  "rear_stop_00": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 19.644836208735683,
+    "min_ttc_s": 5.56578763911108,
+    "mean_abs_jerk": 0.293570836023624,
+    "energy_kwh_per_car": 0.12119355121188032,
+    "mean_speed": 12.250077542200357,
+    "lead_mean_speed": 16.880824395382763,
+    "mean_excess_gap_m": 20.90580507408047,
+    "cutin_exposure_pct": 44.17948717948718,
+    "speed_std_amp_max": 2.2760238795254586,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 4.683656676326905,
+    "min_ttc_s": 1.5826908313405765,
+    "mean_abs_jerk": 0.1506832255633739,
+    "energy_kwh_per_car": 0.12190042223349767,
+    "mean_speed": 17.649695614054732,
+    "lead_mean_speed": 16.880824395382763,
+    "mean_excess_gap_m": -0.09132335624836908,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0833644748669207,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.6
+   }
+  },
+  "rear_stop_01": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 15.839236467733258,
+    "min_ttc_s": 7.537271989673728,
+    "mean_abs_jerk": 0.2164975550639441,
+    "energy_kwh_per_car": 0.10563434861574086,
+    "mean_speed": 9.659893904125463,
+    "lead_mean_speed": 14.638894110839201,
+    "mean_excess_gap_m": 23.86845973531853,
+    "cutin_exposure_pct": 49.091550538013756,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 16.281544019115813,
+    "min_ttc_s": 8.514080510589261,
+    "mean_abs_jerk": 0.04868130934313962,
+    "energy_kwh_per_car": 0.09808175928813753,
+    "mean_speed": 14.757041273976009,
+    "lead_mean_speed": 14.638894110839201,
+    "mean_excess_gap_m": -0.009184231420776444,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 1.2
+   }
+  },
+  "rear_stop_02": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 19.46324796557883,
+    "min_ttc_s": 9.139321132090476,
+    "mean_abs_jerk": 0.2258804350613336,
+    "energy_kwh_per_car": 0.0918545180333681,
+    "mean_speed": 10.672034767082453,
+    "lead_mean_speed": 16.4607964535942,
+    "mean_excess_gap_m": 45.13832293677066,
+    "cutin_exposure_pct": 61.19085592769803,
+    "speed_std_amp_max": 8.50894661022429,
+    "mean_iF": NaN,
+    "n_ctl": 6,
+    "n_cars_start": 8,
+    "runtime_s": 0.1
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 15.383049127348386,
+    "min_ttc_s": 1.6992677164135168,
+    "mean_abs_jerk": 0.06523444677061706,
+    "energy_kwh_per_car": 0.11678596948550712,
+    "mean_speed": 16.59253736492282,
+    "lead_mean_speed": 16.4607964535942,
+    "mean_excess_gap_m": 0.0008315796319973095,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.14917892423846354,
+    "mean_iF": NaN,
+    "n_ctl": 6,
+    "n_cars_start": 8,
+    "runtime_s": 0.7
+   }
+  },
+  "rear_stop_03": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 19.93430088066384,
+    "min_ttc_s": 9.34755761792183,
+    "mean_abs_jerk": 0.23537389511616716,
+    "energy_kwh_per_car": 0.08969015616386931,
+    "mean_speed": 10.041005303769092,
+    "lead_mean_speed": 15.35297483453372,
+    "mean_excess_gap_m": 40.86181010087976,
+    "cutin_exposure_pct": 59.05277401894452,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 6,
+    "n_cars_start": 8,
+    "runtime_s": 0.1
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 20.30013555130631,
+    "min_ttc_s": 10.344402616008587,
+    "mean_abs_jerk": 0.051099338664956445,
+    "energy_kwh_per_car": 0.10403372620260137,
+    "mean_speed": 15.448649746350462,
+    "lead_mean_speed": 15.35297483453372,
+    "mean_excess_gap_m": 0.008239779846503531,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 6,
+    "n_cars_start": 8,
+    "runtime_s": 0.7
+   }
+  },
+  "rear_stop_04": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 21.992910990783912,
+    "min_ttc_s": 5.974371978859867,
+    "mean_abs_jerk": 0.3773066964093083,
+    "energy_kwh_per_car": 0.10274261345776606,
+    "mean_speed": 10.278407532277997,
+    "lead_mean_speed": 15.262627756108206,
+    "mean_excess_gap_m": 29.97966665624844,
+    "cutin_exposure_pct": 61.7104746959592,
+    "speed_std_amp_max": 1.3995355802457101,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 5.102864194374206,
+    "min_ttc_s": 1.813891678954683,
+    "mean_abs_jerk": 0.17881201987070153,
+    "energy_kwh_per_car": 0.09666510908067186,
+    "mean_speed": 15.961674169259895,
+    "lead_mean_speed": 15.262627756108206,
+    "mean_excess_gap_m": -0.08838198877022714,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.1570487391476212,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.2
+   }
+  },
+  "tailgater_00": {
+   "BCC": {
+    "collision_steps": 40,
+    "rear_collision_steps": 53,
+    "min_gap_m": -8.997841145884422,
+    "min_ttc_s": 0.002424566427899563,
+    "mean_abs_jerk": 0.6600534410054835,
+    "energy_kwh_per_car": 0.22924557521057567,
+    "mean_speed": 17.262628460528234,
+    "lead_mean_speed": 14.789021546454096,
+    "mean_excess_gap_m": -13.199134257617578,
+    "cutin_exposure_pct": 0.04285714285714286,
+    "speed_std_amp_max": 1.584310062611756,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 14.888966335787273,
+    "min_ttc_s": 10.328349500307178,
+    "mean_abs_jerk": 0.10789064273818524,
+    "energy_kwh_per_car": 0.1295178875502708,
+    "mean_speed": 14.92482648843764,
+    "lead_mean_speed": 14.781560006464053,
+    "mean_excess_gap_m": 0.00462683947110631,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9902746345986642,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 1.2
+   }
+  },
+  "tailgater_01": {
+   "BCC": {
+    "collision_steps": 5,
+    "rear_collision_steps": 5,
+    "min_gap_m": -2.046033437515348,
+    "min_ttc_s": 0.022556658868722965,
+    "mean_abs_jerk": 0.2586567425022777,
+    "energy_kwh_per_car": 0.1800294187750371,
+    "mean_speed": 14.350270628000374,
+    "lead_mean_speed": 12.966296147640325,
+    "mean_excess_gap_m": -8.309395781553452,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.778182684329009,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 14.46172702408765,
+    "min_ttc_s": 9.974153264770113,
+    "mean_abs_jerk": 0.09266665736892256,
+    "energy_kwh_per_car": 0.10262235863853489,
+    "mean_speed": 13.121354050492647,
+    "lead_mean_speed": 12.966296147640325,
+    "mean_excess_gap_m": 0.010623351138692257,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9859693121447954,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 1.2
+   }
+  },
+  "tailgater_02": {
+   "BCC": {
+    "collision_steps": 5,
+    "rear_collision_steps": 5,
+    "min_gap_m": -0.9445925170755345,
+    "min_ttc_s": 0.04217607940205195,
+    "mean_abs_jerk": 0.3447115415619229,
+    "energy_kwh_per_car": 0.45719783674966114,
+    "mean_speed": 25.536720029120797,
+    "lead_mean_speed": 23.473306617040755,
+    "mean_excess_gap_m": -11.354348231069718,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.1009748465378753,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 19.240630561473722,
+    "min_ttc_s": 12.16887944567307,
+    "mean_abs_jerk": 0.16048221508964808,
+    "energy_kwh_per_car": 0.3050976741246229,
+    "mean_speed": 23.604868220918995,
+    "lead_mean_speed": 23.473306617040755,
+    "mean_excess_gap_m": -0.001630642250327745,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9946224816962597,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 1.1
+   }
+  },
+  "tailgater_03": {
+   "BCC": {
+    "collision_steps": 18,
+    "rear_collision_steps": 18,
+    "min_gap_m": -6.455105716823027,
+    "min_ttc_s": 0.010668253127919254,
+    "mean_abs_jerk": 0.48392409066986913,
+    "energy_kwh_per_car": 0.288841320645155,
+    "mean_speed": 18.45193756214441,
+    "lead_mean_speed": 16.540174394654596,
+    "mean_excess_gap_m": -10.36733042831379,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 2.1321757803217403,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.1
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 14.056055746425614,
+    "min_ttc_s": 9.836743363133019,
+    "mean_abs_jerk": 0.1461753675301954,
+    "energy_kwh_per_car": 0.16527725388064457,
+    "mean_speed": 16.606557694335997,
+    "lead_mean_speed": 16.5144744478123,
+    "mean_excess_gap_m": -0.012481044854059223,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.029470597847131,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.9
+   }
+  },
+  "tailgater_04": {
+   "BCC": {
+    "collision_steps": 14,
+    "rear_collision_steps": 15,
+    "min_gap_m": -4.865599935273394,
+    "min_ttc_s": 0.00011811211985457803,
+    "mean_abs_jerk": 0.6133010549874367,
+    "energy_kwh_per_car": 0.4602574030844166,
+    "mean_speed": 25.042824555285534,
+    "lead_mean_speed": 23.243100633568595,
+    "mean_excess_gap_m": -14.52607386935865,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.7731643555977026,
+    "mean_iF": NaN,
+    "n_ctl": 6,
+    "n_cars_start": 8,
+    "runtime_s": 0.1
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 18.476781625734816,
+    "min_ttc_s": 11.6579861029417,
+    "mean_abs_jerk": 0.1670782264539407,
+    "energy_kwh_per_car": 0.30019587229281347,
+    "mean_speed": 23.26844454686011,
+    "lead_mean_speed": 23.181365688339586,
+    "mean_excess_gap_m": 0.0012448658388420698,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9924894994870301,
+    "mean_iF": NaN,
+    "n_ctl": 6,
+    "n_cars_start": 8,
+    "runtime_s": 0.7
+   }
+  },
+  "rear_sensor_00": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 21.71949074211716,
+    "min_ttc_s": 6.017321555526518,
+    "mean_abs_jerk": 5.12440605247785,
+    "energy_kwh_per_car": 0.7858604977119142,
+    "mean_speed": 22.26799457428366,
+    "lead_mean_speed": 22.89424824883941,
+    "mean_excess_gap_m": 6.627141925180022,
+    "cutin_exposure_pct": 0.1,
+    "speed_std_amp_max": 1.4710002534743847,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 24.211686915509944,
+    "min_ttc_s": 16.41989630311423,
+    "mean_abs_jerk": 0.167932775486796,
+    "energy_kwh_per_car": 0.28744490309111675,
+    "mean_speed": 22.997430862957312,
+    "lead_mean_speed": 22.89424824883941,
+    "mean_excess_gap_m": 0.011589001575106186,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9801114429068949,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 1.1
+   }
+  },
+  "rear_sensor_01": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 9.31869621933879,
+    "min_ttc_s": 2.656307832575538,
+    "mean_abs_jerk": 4.763828762559686,
+    "energy_kwh_per_car": 0.49751751217883683,
+    "mean_speed": 11.10476443852704,
+    "lead_mean_speed": 13.972525314728085,
+    "mean_excess_gap_m": 20.42763728035893,
+    "cutin_exposure_pct": 45.947176684881605,
+    "speed_std_amp_max": 2.3227213083428095,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.3
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 16.339127174208357,
+    "min_ttc_s": 15.195556782146445,
+    "mean_abs_jerk": 0.21801181732726077,
+    "energy_kwh_per_car": 0.17406883628155437,
+    "mean_speed": 14.29401482105139,
+    "lead_mean_speed": 13.972525314728085,
+    "mean_excess_gap_m": 0.005317501007379939,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9797946083334507,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.5
+   }
+  },
+  "rear_sensor_02": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 19.085686268249447,
+    "min_ttc_s": 3.8301034029081826,
+    "mean_abs_jerk": 5.14479529960607,
+    "energy_kwh_per_car": 1.0982830468380766,
+    "mean_speed": 24.701008555545148,
+    "lead_mean_speed": 25.515208930470326,
+    "mean_excess_gap_m": 10.456494228737002,
+    "cutin_exposure_pct": 11.119047619047619,
+    "speed_std_amp_max": 1.5000160690209976,
+    "mean_iF": NaN,
+    "n_ctl": 6,
+    "n_cars_start": 8,
+    "runtime_s": 0.1
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 21.806954089637543,
+    "min_ttc_s": 19.566883504232646,
+    "mean_abs_jerk": 0.27412835047277967,
+    "energy_kwh_per_car": 0.4655034614045717,
+    "mean_speed": 25.545497450310222,
+    "lead_mean_speed": 25.515208930470326,
+    "mean_excess_gap_m": 0.00040301935441692177,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.01287777162344,
+    "mean_iF": NaN,
+    "n_ctl": 6,
+    "n_cars_start": 8,
+    "runtime_s": 0.7
+   }
+  },
+  "rear_sensor_03": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 15.175547040307436,
+    "min_ttc_s": 4.751841177060505,
+    "mean_abs_jerk": 4.048917589411803,
+    "energy_kwh_per_car": 0.3934327734503228,
+    "mean_speed": 16.48526964974593,
+    "lead_mean_speed": 16.65178126567928,
+    "mean_excess_gap_m": 1.4268575028404593,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.2915757427655283,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 16.580747755783023,
+    "min_ttc_s": 11.983602727927886,
+    "mean_abs_jerk": 0.2938543925574385,
+    "energy_kwh_per_car": 0.24847210679957782,
+    "mean_speed": 16.685270215748794,
+    "lead_mean_speed": 16.65178126567928,
+    "mean_excess_gap_m": -0.00305935095973813,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.029176591959481,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 1.2
+   }
+  },
+  "rear_sensor_04": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 14.307180711914725,
+    "min_ttc_s": 3.0856445499062093,
+    "mean_abs_jerk": 4.816852479639927,
+    "energy_kwh_per_car": 1.0394400986167804,
+    "mean_speed": 22.657616495028094,
+    "lead_mean_speed": 25.28454060542309,
+    "mean_excess_gap_m": 19.092620302655888,
+    "cutin_exposure_pct": 45.61538461538461,
+    "speed_std_amp_max": 2.8229090396141916,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.3
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 23.648589706601996,
+    "min_ttc_s": 15.96068615979775,
+    "mean_abs_jerk": 0.21007643073264468,
+    "energy_kwh_per_car": 0.3784184562500445,
+    "mean_speed": 25.425834399626165,
+    "lead_mean_speed": 25.28454060542309,
+    "mean_excess_gap_m": -0.0014394692765157813,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9948082829553989,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.5
+   }
+  },
+  "cut_in_00": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 3.500433967261756,
+    "min_ttc_s": 1.8683314314544375,
+    "mean_abs_jerk": 0.3549525421775345,
+    "energy_kwh_per_car": 0.16409435302940753,
+    "mean_speed": 15.082272172243973,
+    "lead_mean_speed": 15.905696586284991,
+    "mean_excess_gap_m": 2.347972027162711,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 6,
+    "n_cars_start": 8,
+    "runtime_s": 0.1
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 3.474247681307986,
+    "min_ttc_s": 1.8692462125890514,
+    "mean_abs_jerk": 0.16963935213394907,
+    "energy_kwh_per_car": 0.1303994931523794,
+    "mean_speed": 15.49127134813358,
+    "lead_mean_speed": 15.905696586284991,
+    "mean_excess_gap_m": -0.11201181242558929,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 6,
+    "n_cars_start": 8,
+    "runtime_s": 0.7
+   }
+  },
+  "cut_in_01": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 5.439825071217285,
+    "min_ttc_s": 3.155125639366741,
+    "mean_abs_jerk": 0.29231540866921496,
+    "energy_kwh_per_car": 0.22154831056787594,
+    "mean_speed": 19.09282513822092,
+    "lead_mean_speed": 20.86109982589206,
+    "mean_excess_gap_m": 4.371871646988806,
+    "cutin_exposure_pct": 2.8285714285714287,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 5.427919675890848,
+    "min_ttc_s": 3.148635025636632,
+    "mean_abs_jerk": 0.16557067622273455,
+    "energy_kwh_per_car": 0.20237154802622723,
+    "mean_speed": 20.16910909253341,
+    "lead_mean_speed": 20.86109982589206,
+    "mean_excess_gap_m": -0.16326788941539583,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 1.2
+   }
+  },
+  "cut_in_02": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 3.1363266622008723,
+    "min_ttc_s": 1.8489224322708224,
+    "mean_abs_jerk": 0.21072475646904282,
+    "energy_kwh_per_car": 0.1509011926879684,
+    "mean_speed": 16.019803953316753,
+    "lead_mean_speed": 17.221344919822723,
+    "mean_excess_gap_m": 2.6423722568081933,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 3.136368224697435,
+    "min_ttc_s": 3.3854337561976706,
+    "mean_abs_jerk": 0.10622056708156029,
+    "energy_kwh_per_car": 0.13960320694841075,
+    "mean_speed": 16.758867761986707,
+    "lead_mean_speed": 17.221344919822723,
+    "mean_excess_gap_m": -0.11683995045793534,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.3
+   }
+  },
+  "cut_in_03": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.715183457759622,
+    "min_ttc_s": 3.7727439900266866,
+    "mean_abs_jerk": 0.22184144681965928,
+    "energy_kwh_per_car": 0.2753834555179453,
+    "mean_speed": 23.25826740088305,
+    "lead_mean_speed": 23.971446304969287,
+    "mean_excess_gap_m": -0.0971019175116298,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.715206694746371,
+    "min_ttc_s": 7.618773473649592,
+    "mean_abs_jerk": 0.1635807547702434,
+    "energy_kwh_per_car": 0.2561873243454887,
+    "mean_speed": 23.263997083083066,
+    "lead_mean_speed": 23.971446304969287,
+    "mean_excess_gap_m": -0.11054581219714889,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.9
+   }
+  },
+  "cut_in_04": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.901575406217276,
+    "min_ttc_s": 2.85227133781765,
+    "mean_abs_jerk": 0.30162640123258666,
+    "energy_kwh_per_car": 0.14357254898520827,
+    "mean_speed": 14.611842251788056,
+    "lead_mean_speed": 15.47886613752154,
+    "mean_excess_gap_m": 1.8092959499298782,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.872580308489532,
+    "min_ttc_s": 2.8599528982068523,
+    "mean_abs_jerk": 0.13481850221888922,
+    "energy_kwh_per_car": 0.12210981348913137,
+    "mean_speed": 15.160255280593898,
+    "lead_mean_speed": 15.47886613752154,
+    "mean_excess_gap_m": -0.11055110127096444,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 10,
+    "n_cars_start": 12,
+    "runtime_s": 1.2
+   }
+  },
+  "internal_stop_00": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 4.014997409162561,
+    "min_ttc_s": 1.4595273426923179,
+    "mean_abs_jerk": 0.2847960317030035,
+    "energy_kwh_per_car": 0.07331156783166105,
+    "mean_speed": 7.926361175427178,
+    "lead_mean_speed": 13.241838135414234,
+    "mean_excess_gap_m": 31.421597684033856,
+    "cutin_exposure_pct": 52.020860495436764,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 7,
+    "n_cars_start": 10,
+    "runtime_s": 0.1
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.4996862859014755,
+    "min_ttc_s": 2.308219490104663,
+    "mean_abs_jerk": 0.07434951739915394,
+    "energy_kwh_per_car": 0.07552548496727263,
+    "mean_speed": 11.995539758820275,
+    "lead_mean_speed": 13.241838135414234,
+    "mean_excess_gap_m": -0.0061861264974296904,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": NaN,
+    "mean_iF": NaN,
+    "n_ctl": 7,
+    "n_cars_start": 10,
+    "runtime_s": 0.8
+   }
+  },
+  "internal_stop_01": {
+   "BCC": {
+    "collision_steps": 5,
+    "rear_collision_steps": 8,
+    "min_gap_m": -0.3813275362939521,
+    "min_ttc_s": 0.033695232100467994,
+    "mean_abs_jerk": 0.37670148822370086,
+    "energy_kwh_per_car": 0.06554484224576781,
+    "mean_speed": 7.1442836803825465,
+    "lead_mean_speed": 15.977216326312535,
+    "mean_excess_gap_m": 37.13354176936508,
+    "cutin_exposure_pct": 42.62967430639325,
+    "speed_std_amp_max": 1.3202197759785506,
+    "mean_iF": NaN,
+    "n_ctl": 12,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 5,
+    "rear_collision_steps": 9,
+    "min_gap_m": -2.4175294440569814,
+    "min_ttc_s": 0.007714289372909123,
+    "mean_abs_jerk": 0.35853730642394877,
+    "energy_kwh_per_car": 0.06322481489405267,
+    "mean_speed": 9.30528386831613,
+    "lead_mean_speed": 15.48124273494178,
+    "mean_excess_gap_m": -0.2310103907849105,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.1730557386147957,
+    "mean_iF": NaN,
+    "n_ctl": 12,
+    "n_cars_start": 15,
+    "runtime_s": 2.1
+   }
+  },
+  "internal_stop_02": {
+   "BCC": {
+    "collision_steps": 4,
+    "rear_collision_steps": 6,
+    "min_gap_m": -1.0295334023052192,
+    "min_ttc_s": 0.011051990385674441,
+    "mean_abs_jerk": 0.31393978202229256,
+    "energy_kwh_per_car": 0.06971732199196536,
+    "mean_speed": 10.316999620514895,
+    "lead_mean_speed": 21.450863532862346,
+    "mean_excess_gap_m": 48.36094553124594,
+    "cutin_exposure_pct": 19.389671361502348,
+    "speed_std_amp_max": 2.7531678560147608,
+    "mean_iF": NaN,
+    "n_ctl": 5,
+    "n_cars_start": 8,
+    "runtime_s": 0.1
+   },
+   "MPC": {
+    "collision_steps": 3,
+    "rear_collision_steps": 5,
+    "min_gap_m": -2.2693332990672275,
+    "min_ttc_s": 0.013205451031378795,
+    "mean_abs_jerk": 0.276362071294702,
+    "energy_kwh_per_car": 0.08933713907993801,
+    "mean_speed": 11.45380233031165,
+    "lead_mean_speed": 21.28182144961004,
+    "mean_excess_gap_m": -0.24815600943558563,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 2.5531262047117527,
+    "mean_iF": NaN,
+    "n_ctl": 5,
+    "n_cars_start": 8,
+    "runtime_s": 0.8
+   }
+  },
+  "internal_stop_03": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 1,
+    "min_gap_m": 1.5066316669838216,
+    "min_ttc_s": 0.4699680928347211,
+    "mean_abs_jerk": 0.26944802279299507,
+    "energy_kwh_per_car": 0.09391863074896316,
+    "mean_speed": 10.037134312167646,
+    "lead_mean_speed": 17.344798483850063,
+    "mean_excess_gap_m": 22.691160342025217,
+    "cutin_exposure_pct": 31.72945205479452,
+    "speed_std_amp_max": 5.275323240616805,
+    "mean_iF": NaN,
+    "n_ctl": 12,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 1,
+    "min_gap_m": 3.871542922590436,
+    "min_ttc_s": 0.9896447868207545,
+    "mean_abs_jerk": 0.12084977968770585,
+    "energy_kwh_per_car": 0.08322900796190802,
+    "mean_speed": 12.742483249755855,
+    "lead_mean_speed": 17.27564861894859,
+    "mean_excess_gap_m": -0.000594480007199996,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 4.49069961039174,
+    "mean_iF": NaN,
+    "n_ctl": 12,
+    "n_cars_start": 15,
+    "runtime_s": 1.5
+   }
+  },
+  "internal_stop_04": {
+   "BCC": {
+    "collision_steps": 7,
+    "rear_collision_steps": 9,
+    "min_gap_m": -1.5814000589389252,
+    "min_ttc_s": 0.024506732435273987,
+    "mean_abs_jerk": 0.47949637519633337,
+    "energy_kwh_per_car": 0.10952784984929267,
+    "mean_speed": 9.221939987431405,
+    "lead_mean_speed": 16.873188676184437,
+    "mean_excess_gap_m": 39.941994209679365,
+    "cutin_exposure_pct": 49.8624656164041,
+    "speed_std_amp_max": 1.2437782239299433,
+    "mean_iF": NaN,
+    "n_ctl": 9,
+    "n_cars_start": 12,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 7,
+    "rear_collision_steps": 11,
+    "min_gap_m": -1.9021485831536893,
+    "min_ttc_s": 0.014431771337227764,
+    "mean_abs_jerk": 0.4159180030563374,
+    "energy_kwh_per_car": 0.09718274517026557,
+    "mean_speed": 13.221243762503818,
+    "lead_mean_speed": 16.720289759758096,
+    "mean_excess_gap_m": -0.2134069642058282,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.1992813954721844,
+    "mean_iF": NaN,
+    "n_ctl": 9,
+    "n_cars_start": 12,
+    "runtime_s": 1.9
+   }
+  },
+  "H01_long_platoon_30": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 2.3093649453675766,
+    "min_ttc_s": 1.1751373560815979,
+    "mean_abs_jerk": 0.26286093233693847,
+    "energy_kwh_per_car": 0.12125116285627784,
+    "mean_speed": 10.948282682081526,
+    "lead_mean_speed": 10.13075060532688,
+    "mean_excess_gap_m": -0.380493818276075,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9816563250971505,
+    "mean_iF": NaN,
+    "n_ctl": 28,
+    "n_cars_start": 30,
+    "runtime_s": 0.5
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.165296626144794,
+    "min_ttc_s": 2.2016465121209707,
+    "mean_abs_jerk": 0.3553883216083201,
+    "energy_kwh_per_car": 0.132690505762029,
+    "mean_speed": 10.66154869280666,
+    "lead_mean_speed": 10.13075060532688,
+    "mean_excess_gap_m": -0.029208817200257278,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9890093246102999,
+    "mean_iF": NaN,
+    "n_ctl": 28,
+    "n_cars_start": 30,
+    "runtime_s": 2.8
+   }
+  },
+  "H02_short_platoon_5": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 9.276173303988458,
+    "min_ttc_s": 3.634297791126483,
+    "mean_abs_jerk": 0.2209636518143791,
+    "energy_kwh_per_car": 0.16866440597104657,
+    "mean_speed": 16.401477724269384,
+    "lead_mean_speed": 16.401200000000003,
+    "mean_excess_gap_m": 0.004226961374245699,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0734334231964682,
+    "mean_iF": NaN,
+    "n_ctl": 3,
+    "n_cars_start": 5,
+    "runtime_s": 0.0
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 12.280402957595129,
+    "min_ttc_s": 5.774025197350743,
+    "mean_abs_jerk": 0.23711539531206005,
+    "energy_kwh_per_car": 0.16804543869782074,
+    "mean_speed": 16.4012748069273,
+    "lead_mean_speed": 16.401200000000003,
+    "mean_excess_gap_m": 0.017061953804000694,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.993978024278745,
+    "mean_iF": NaN,
+    "n_ctl": 3,
+    "n_cars_start": 5,
+    "runtime_s": 0.3
+   }
+  },
+  "H03_fast_wave_7s": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 14.93575777728438,
+    "min_ttc_s": 4.656585080564377,
+    "mean_abs_jerk": 0.5949988927642623,
+    "energy_kwh_per_car": 0.2030747793325807,
+    "mean_speed": 16.336370639435675,
+    "lead_mean_speed": 16.114504655031052,
+    "mean_excess_gap_m": -0.1939757190672118,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.8744694713929287,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 16.338467773793468,
+    "min_ttc_s": 5.771349309937404,
+    "mean_abs_jerk": 1.0499262386014792,
+    "energy_kwh_per_car": 0.32069192235625077,
+    "mean_speed": 16.34406232541905,
+    "lead_mean_speed": 16.114504655031052,
+    "mean_excess_gap_m": 0.0006382857572759156,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9675296097901269,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.3
+   }
+  },
+  "H04_slow_large_wave": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 12.614190782244023,
+    "min_ttc_s": 5.911552890720267,
+    "mean_abs_jerk": 0.17319989563122415,
+    "energy_kwh_per_car": 0.3160154096500524,
+    "mean_speed": 18.822156580851534,
+    "lead_mean_speed": 18.75875668582919,
+    "mean_excess_gap_m": -0.2674623911277331,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.002939324607042,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.3
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 15.6789349157051,
+    "min_ttc_s": 7.384925998197266,
+    "mean_abs_jerk": 0.22817914323792823,
+    "energy_kwh_per_car": 0.3619449470124558,
+    "mean_speed": 18.942479153487543,
+    "lead_mean_speed": 18.75875668582919,
+    "mean_excess_gap_m": 0.00034258520713629343,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0019230911573291,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.7
+   }
+  },
+  "H05_high_speed_30": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 12.551026271702057,
+    "min_ttc_s": 3.7644704243603657,
+    "mean_abs_jerk": 0.2302007996186188,
+    "energy_kwh_per_car": 0.3375889356579466,
+    "mean_speed": 24.582222920644032,
+    "lead_mean_speed": 25.05432857142857,
+    "mean_excess_gap_m": -0.17448493922146233,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0231727765273653,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 16.691386348172145,
+    "min_ttc_s": 5.981035267382628,
+    "mean_abs_jerk": 0.28046750408110793,
+    "energy_kwh_per_car": 0.3506779881475781,
+    "mean_speed": 25.056384934793645,
+    "lead_mean_speed": 25.05432857142857,
+    "mean_excess_gap_m": 0.024320303133634712,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9937120206994947,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.1
+   }
+  },
+  "H06_crawl_jam": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 4.2361505394882215,
+    "min_ttc_s": 2.669210647698727,
+    "mean_abs_jerk": 0.2885723113760742,
+    "energy_kwh_per_car": 0.031176842793686346,
+    "mean_speed": 3.733601652922838,
+    "lead_mean_speed": 3.6922333333333466,
+    "mean_excess_gap_m": 0.00782107529836172,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9596340192687853,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.007098059421082,
+    "min_ttc_s": 3.956463446409525,
+    "mean_abs_jerk": 0.41031734056049596,
+    "energy_kwh_per_car": 0.03743389278974267,
+    "mean_speed": 3.795130154717772,
+    "lead_mean_speed": 3.6922333333333466,
+    "mean_excess_gap_m": -0.026626201444810652,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9749180398857258,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.3
+   }
+  },
+  "H07_repeated_short_stops": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 1.7649258398242296,
+    "min_ttc_s": 1.01614552550622,
+    "mean_abs_jerk": 0.560334533187359,
+    "energy_kwh_per_car": 0.25986847725852297,
+    "mean_speed": 12.040431510424423,
+    "lead_mean_speed": 11.96514423076923,
+    "mean_excess_gap_m": -0.1491610554059288,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9644721398390188,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.36743567697431,
+    "min_ttc_s": 2.151871319989755,
+    "mean_abs_jerk": 0.6424313837778142,
+    "energy_kwh_per_car": 0.27875709113898306,
+    "mean_speed": 12.049758592233648,
+    "lead_mean_speed": 11.96514423076923,
+    "mean_excess_gap_m": 0.024469514437958848,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9854070736618687,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.3
+   }
+  },
+  "H08_param_shift": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 9.565379992794533,
+    "min_ttc_s": 3.1526871958832188,
+    "mean_abs_jerk": 0.2688037209627689,
+    "energy_kwh_per_car": 0.10434715798112114,
+    "mean_speed": 11.269672081661467,
+    "lead_mean_speed": 11.082103174603171,
+    "mean_excess_gap_m": -0.014721896951123999,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9909592492049926,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 8.685434993381364,
+    "min_ttc_s": 3.608270408806641,
+    "mean_abs_jerk": 0.20771828249878627,
+    "energy_kwh_per_car": 0.08598945181134074,
+    "mean_speed": 11.378759244619763,
+    "lead_mean_speed": 11.082103174603171,
+    "mean_excess_gap_m": -0.01182156311080422,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.955527981473247,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.0
+   }
+  },
+  "H09_mixed_sluggish_humans": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 12.593874207715885,
+    "min_ttc_s": 6.190866997221924,
+    "mean_abs_jerk": 0.27112047028638964,
+    "energy_kwh_per_car": 0.11113042368378309,
+    "mean_speed": 12.445312790135128,
+    "lead_mean_speed": 13.565422955127822,
+    "mean_excess_gap_m": 10.416452700789057,
+    "cutin_exposure_pct": 3.693877551020408,
+    "speed_std_amp_max": 0.8526646886510634,
+    "mean_iF": NaN,
+    "n_ctl": 14,
+    "n_cars_start": 20,
+    "runtime_s": 1.5
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 10.066355623024037,
+    "min_ttc_s": 3.588639364769082,
+    "mean_abs_jerk": 0.2953519442162758,
+    "energy_kwh_per_car": 0.10468035618867924,
+    "mean_speed": 14.174769010916977,
+    "lead_mean_speed": 13.565422955127822,
+    "mean_excess_gap_m": -0.011518469429639085,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9863383738648683,
+    "mean_iF": NaN,
+    "n_ctl": 14,
+    "n_cars_start": 20,
+    "runtime_s": 1.8
+   }
+  },
+  "H10_heavy_sensor_degradation": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 1,
+    "min_gap_m": 1.324665291126621,
+    "min_ttc_s": 0.5811392706139216,
+    "mean_abs_jerk": 2.898865697090469,
+    "energy_kwh_per_car": 0.18771577769717435,
+    "mean_speed": 6.71604009643671,
+    "lead_mean_speed": 10.983725135623871,
+    "mean_excess_gap_m": 11.468716034264226,
+    "cutin_exposure_pct": 24.891304347826086,
+    "speed_std_amp_max": 0.8135592301809205,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 2,
+    "rear_collision_steps": 4,
+    "min_gap_m": -0.4083902309843097,
+    "min_ttc_s": 0.004677138200609444,
+    "mean_abs_jerk": 1.7768487221101013,
+    "energy_kwh_per_car": 0.21462849038299267,
+    "mean_speed": 10.1899542366769,
+    "lead_mean_speed": 10.983725135623871,
+    "mean_excess_gap_m": 1.9395791421394113,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.1353362635514268,
+    "mean_iF": NaN,
+    "n_ctl": 13,
+    "n_cars_start": 15,
+    "runtime_s": 1.9
+   }
+  },
+  "R00_ou_10cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.658234939446061,
+    "min_ttc_s": 2.1631157576576014,
+    "mean_abs_jerk": 0.5738104452210672,
+    "energy_kwh_per_car": 0.24872841234040308,
+    "mean_speed": 14.177766950200967,
+    "lead_mean_speed": 13.787407065616788,
+    "mean_excess_gap_m": -0.28960869450921717,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9467472129922032,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 9.808431161337694,
+    "min_ttc_s": 3.396571675172862,
+    "mean_abs_jerk": 0.8871449182811041,
+    "energy_kwh_per_car": 0.31441244559364606,
+    "mean_speed": 14.08343840860124,
+    "lead_mean_speed": 13.787407065616788,
+    "mean_excess_gap_m": 0.023730339884979555,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9747211629759045,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 1.2
+   }
+  },
+  "R01_ou_20cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 4.781931108642198,
+    "min_ttc_s": 1.689032686389787,
+    "mean_abs_jerk": 0.3185518675566122,
+    "energy_kwh_per_car": 0.24374394972833655,
+    "mean_speed": 15.793678691038897,
+    "lead_mean_speed": 15.504541028682791,
+    "mean_excess_gap_m": -0.2170135109340102,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.2382653241766968,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 0.5
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 9.202984557979676,
+    "min_ttc_s": 3.1558751476224485,
+    "mean_abs_jerk": 0.5524363715780887,
+    "energy_kwh_per_car": 0.2851682192145269,
+    "mean_speed": 15.920657863312332,
+    "lead_mean_speed": 15.504541028682791,
+    "mean_excess_gap_m": 0.006788190158694268,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0580829753801515,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 2.7
+   }
+  },
+  "R02_ou_25cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 4.3271202244236235,
+    "min_ttc_s": 2.3799333345656475,
+    "mean_abs_jerk": 0.2923296320450984,
+    "energy_kwh_per_car": 0.1046417290338558,
+    "mean_speed": 9.24068467368947,
+    "lead_mean_speed": 8.603947966665833,
+    "mean_excess_gap_m": -0.38040163196247473,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.026694013663721,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 0.8
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 7.038216805076253,
+    "min_ttc_s": 3.4256825985339954,
+    "mean_abs_jerk": 0.576136262025056,
+    "energy_kwh_per_car": 0.14473957311743066,
+    "mean_speed": 9.221828484274516,
+    "lead_mean_speed": 8.603947966665833,
+    "mean_excess_gap_m": -0.0029111032130240467,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9497928726361604,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 3.7
+   }
+  },
+  "R03_ou_10cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 12.459748175117625,
+    "min_ttc_s": 3.6345455756028042,
+    "mean_abs_jerk": 0.5329379180285378,
+    "energy_kwh_per_car": 0.3305173756409399,
+    "mean_speed": 19.284768971464295,
+    "lead_mean_speed": 19.21945770641726,
+    "mean_excess_gap_m": -0.10590200413210255,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.8976111959627968,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 14.593343289750578,
+    "min_ttc_s": 4.940555092663834,
+    "mean_abs_jerk": 0.8667599067826901,
+    "energy_kwh_per_car": 0.4187465206156794,
+    "mean_speed": 19.312134511635676,
+    "lead_mean_speed": 19.21945770641726,
+    "mean_excess_gap_m": 0.015843415773946008,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9441019336615852,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 1.1
+   }
+  },
+  "R04_ou_20cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 10.53503692917883,
+    "min_ttc_s": 3.1820786504704706,
+    "mean_abs_jerk": 0.3075509773717037,
+    "energy_kwh_per_car": 0.19618173586437887,
+    "mean_speed": 14.113713597177448,
+    "lead_mean_speed": 13.391282946126198,
+    "mean_excess_gap_m": -0.3326317145237368,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.2506673429774862,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 0.5
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 12.625774546414561,
+    "min_ttc_s": 4.526540499138353,
+    "mean_abs_jerk": 0.5383919038529074,
+    "energy_kwh_per_car": 0.23960814054070223,
+    "mean_speed": 14.155855464302995,
+    "lead_mean_speed": 13.391282946126198,
+    "mean_excess_gap_m": -0.007501797399598222,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.1197644838801317,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 2.7
+   }
+  },
+  "R05_ou_25cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 4.362607163297639,
+    "min_ttc_s": 1.7435385213251897,
+    "mean_abs_jerk": 0.2816479488088148,
+    "energy_kwh_per_car": 0.0839482696233906,
+    "mean_speed": 7.524386506925756,
+    "lead_mean_speed": 6.73622745442666,
+    "mean_excess_gap_m": -0.2802953147612137,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.1989342443287085,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 0.5
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.365438780207114,
+    "min_ttc_s": 2.2950521424109307,
+    "mean_abs_jerk": 0.5377262848295118,
+    "energy_kwh_per_car": 0.11407850602340276,
+    "mean_speed": 7.559913703914131,
+    "lead_mean_speed": 6.73622745442666,
+    "mean_excess_gap_m": -0.009947634990763966,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9900806195182363,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 3.4
+   }
+  },
+  "R06_ou_10cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 0.8193951964660187,
+    "min_ttc_s": 0.6027063003831645,
+    "mean_abs_jerk": 0.5400087615822107,
+    "energy_kwh_per_car": 0.41521393160943426,
+    "mean_speed": 19.13014436104405,
+    "lead_mean_speed": 18.90569079654893,
+    "mean_excess_gap_m": -0.023882417404679102,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.055427431405107,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.817253227489516,
+    "min_ttc_s": 2.4782375178179596,
+    "mean_abs_jerk": 0.7859800378419279,
+    "energy_kwh_per_car": 0.4834609037224098,
+    "mean_speed": 19.169544346271312,
+    "lead_mean_speed": 18.90569079654893,
+    "mean_excess_gap_m": 0.027766434392120103,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9928817857300567,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 1.3
+   }
+  },
+  "R07_ou_20cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 4.836359464123348,
+    "min_ttc_s": 1.7184836759077995,
+    "mean_abs_jerk": 0.32359112212025587,
+    "energy_kwh_per_car": 0.181502990381485,
+    "mean_speed": 13.169570662239707,
+    "lead_mean_speed": 12.168662453834978,
+    "mean_excess_gap_m": -0.6173074236719975,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.1220200663383046,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 0.5
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 7.6096005940983105,
+    "min_ttc_s": 2.7694020593332316,
+    "mean_abs_jerk": 0.5508558140741817,
+    "energy_kwh_per_car": 0.22518586466291912,
+    "mean_speed": 13.068344298098447,
+    "lead_mean_speed": 12.168662453834978,
+    "mean_excess_gap_m": -0.0027520153727698996,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0585580958896108,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 2.7
+   }
+  },
+  "R08_ou_25cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 8.527675251140792,
+    "min_ttc_s": 2.8965075872946318,
+    "mean_abs_jerk": 0.26740031153745697,
+    "energy_kwh_per_car": 0.2131179254937623,
+    "mean_speed": 17.304472762768786,
+    "lead_mean_speed": 16.260922421866187,
+    "mean_excess_gap_m": -0.6125090205875003,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9663215359979764,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 0.7
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 10.985495980910642,
+    "min_ttc_s": 4.11979584670804,
+    "mean_abs_jerk": 0.48882357770053037,
+    "energy_kwh_per_car": 0.27545757925377595,
+    "mean_speed": 17.09412344207669,
+    "lead_mean_speed": 16.260922421866187,
+    "mean_excess_gap_m": -0.00958902913466844,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.020348832544327,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 3.6
+   }
+  },
+  "R09_ou_10cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 9.81912908523725,
+    "min_ttc_s": 2.8942484675824254,
+    "mean_abs_jerk": 0.5496861534188169,
+    "energy_kwh_per_car": 0.3428502922950418,
+    "mean_speed": 18.916029222457638,
+    "lead_mean_speed": 18.66155667001249,
+    "mean_excess_gap_m": -0.13798845113651886,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9903331668940548,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 13.44903597379448,
+    "min_ttc_s": 4.410927045305612,
+    "mean_abs_jerk": 0.8943530765987738,
+    "energy_kwh_per_car": 0.41716472582859626,
+    "mean_speed": 18.89829829626472,
+    "lead_mean_speed": 18.66155667001249,
+    "mean_excess_gap_m": 0.011516169248545134,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9550831233572644,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 1.3
+   }
+  },
+  "R10_ou_20cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 5.955356473921228,
+    "min_ttc_s": 1.9295657062892542,
+    "mean_abs_jerk": 0.29671199250511276,
+    "energy_kwh_per_car": 0.30507934610340737,
+    "mean_speed": 19.717920823339885,
+    "lead_mean_speed": 19.229026015104356,
+    "mean_excess_gap_m": -0.31558711273001017,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.193699554497256,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 0.5
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 10.809783978202319,
+    "min_ttc_s": 3.539316838551909,
+    "mean_abs_jerk": 0.5231310730513132,
+    "energy_kwh_per_car": 0.3659959478567086,
+    "mean_speed": 19.687373402602393,
+    "lead_mean_speed": 19.229026015104356,
+    "mean_excess_gap_m": 0.008099072873601605,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0298601484473686,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 3.0
+   }
+  },
+  "R11_ou_25cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 4.28272442453175,
+    "min_ttc_s": 1.5270554791093864,
+    "mean_abs_jerk": 0.2527707301524871,
+    "energy_kwh_per_car": 0.16010992755773318,
+    "mean_speed": 13.950593558576985,
+    "lead_mean_speed": 12.810058802561107,
+    "mean_excess_gap_m": -0.4140353313334218,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9502525417557349,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 0.7
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.8151794222029025,
+    "min_ttc_s": 2.481472468006948,
+    "mean_abs_jerk": 0.48825780585760425,
+    "energy_kwh_per_car": 0.19757337444431303,
+    "mean_speed": 13.723559379921134,
+    "lead_mean_speed": 12.810058802561107,
+    "mean_excess_gap_m": -0.0074266594562943065,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9777593239662644,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 3.6
+   }
+  },
+  "R12_ou_10cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 8.56810135075466,
+    "min_ttc_s": 2.4704432445078623,
+    "mean_abs_jerk": 0.5345236456657129,
+    "energy_kwh_per_car": 0.36225925588546726,
+    "mean_speed": 18.13676796563898,
+    "lead_mean_speed": 17.90447292736657,
+    "mean_excess_gap_m": -0.19921464073376424,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0132785183445578,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 11.843303754636509,
+    "min_ttc_s": 3.8232779413466225,
+    "mean_abs_jerk": 0.8239006869982443,
+    "energy_kwh_per_car": 0.4286059810187018,
+    "mean_speed": 18.108086059041085,
+    "lead_mean_speed": 17.90447292736657,
+    "mean_excess_gap_m": 0.027697538566660285,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9758097439488073,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 1.2
+   }
+  },
+  "R13_ou_20cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 10.987676275621538,
+    "min_ttc_s": 3.0148462656452377,
+    "mean_abs_jerk": 0.36078183732780694,
+    "energy_kwh_per_car": 0.35363632809764106,
+    "mean_speed": 20.169836501475814,
+    "lead_mean_speed": 19.784722260342537,
+    "mean_excess_gap_m": -0.3294894542156938,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0682924056060883,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 0.4
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 14.67810150314142,
+    "min_ttc_s": 4.608280393447244,
+    "mean_abs_jerk": 0.6088205316369961,
+    "energy_kwh_per_car": 0.43335839986109337,
+    "mean_speed": 20.200044793123713,
+    "lead_mean_speed": 19.784722260342537,
+    "mean_excess_gap_m": 0.013373779418672384,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0112163066663318,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 2.7
+   }
+  },
+  "R14_ou_25cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 2.3974759463549162,
+    "min_ttc_s": 1.09875874112776,
+    "mean_abs_jerk": 0.3050873690064252,
+    "energy_kwh_per_car": 0.22707544686687103,
+    "mean_speed": 15.627666169765757,
+    "lead_mean_speed": 14.730352698781083,
+    "mean_excess_gap_m": -0.3704247229782365,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.097347201995142,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 0.7
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 7.477384958249331,
+    "min_ttc_s": 2.7025113128261973,
+    "mean_abs_jerk": 0.507667308168781,
+    "energy_kwh_per_car": 0.27053631382045035,
+    "mean_speed": 15.75479085086364,
+    "lead_mean_speed": 14.730352698781083,
+    "mean_excess_gap_m": -0.0007491480816364047,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9812679069079661,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 3.9
+   }
+  },
+  "R15_ou_10cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 16.28768684672582,
+    "min_ttc_s": 5.471029528526398,
+    "mean_abs_jerk": 0.4885915732987324,
+    "energy_kwh_per_car": 0.3614461686158014,
+    "mean_speed": 21.64369216898305,
+    "lead_mean_speed": 21.435230401012458,
+    "mean_excess_gap_m": -0.2197712301295317,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0817110324412313,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 18.50608639218052,
+    "min_ttc_s": 7.110521610431506,
+    "mean_abs_jerk": 0.8127790701519295,
+    "energy_kwh_per_car": 0.45525781220340594,
+    "mean_speed": 21.644493205479094,
+    "lead_mean_speed": 21.435230401012458,
+    "mean_excess_gap_m": 0.0050884221527873925,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9596966792323993,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 1.4
+   }
+  },
+  "R16_ou_20cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 13.869082264382882,
+    "min_ttc_s": 4.104222926279569,
+    "mean_abs_jerk": 0.30520258887860313,
+    "energy_kwh_per_car": 0.24961384224485844,
+    "mean_speed": 18.21207987603186,
+    "lead_mean_speed": 17.275336976875433,
+    "mean_excess_gap_m": -0.6066372925777526,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.5757008170706943,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 0.5
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 16.300006686595253,
+    "min_ttc_s": 5.716829216631352,
+    "mean_abs_jerk": 0.5455427831892989,
+    "energy_kwh_per_car": 0.3196710612783086,
+    "mean_speed": 18.125427545646154,
+    "lead_mean_speed": 17.275336976875433,
+    "mean_excess_gap_m": -0.0066866190359298645,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.3549201203515613,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 2.8
+   }
+  },
+  "R17_ou_25cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 5.592031586664348,
+    "min_ttc_s": 1.9051137834108045,
+    "mean_abs_jerk": 0.2544796852602518,
+    "energy_kwh_per_car": 0.1930254490977313,
+    "mean_speed": 14.364634740447588,
+    "lead_mean_speed": 14.166268424882352,
+    "mean_excess_gap_m": -0.4081539778502095,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.225093565388873,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 0.7
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 9.54631223010847,
+    "min_ttc_s": 3.3289003569606312,
+    "mean_abs_jerk": 0.4890492688723516,
+    "energy_kwh_per_car": 0.23943768270006,
+    "mean_speed": 14.498687252549825,
+    "lead_mean_speed": 14.166268424882352,
+    "mean_excess_gap_m": 0.0012068245219499685,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0526732607000846,
+    "mean_iF": NaN,
+    "n_ctl": 23,
+    "n_cars_start": 25,
+    "runtime_s": 3.5
+   }
+  },
+  "R18_ou_10cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 5.277888488282656,
+    "min_ttc_s": 1.8028622939753267,
+    "mean_abs_jerk": 0.5866749289542348,
+    "energy_kwh_per_car": 0.20186696449930494,
+    "mean_speed": 11.19660631858634,
+    "lead_mean_speed": 10.91231415561657,
+    "mean_excess_gap_m": -0.23495120038608522,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.0559900299734295,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 0.2
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 8.84747830638878,
+    "min_ttc_s": 3.0853253039026782,
+    "mean_abs_jerk": 0.9129293156514902,
+    "energy_kwh_per_car": 0.24312774996097447,
+    "mean_speed": 11.205754296138263,
+    "lead_mean_speed": 10.91231415561657,
+    "mean_excess_gap_m": 0.023858447074412755,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 0.9779697057658948,
+    "mean_iF": NaN,
+    "n_ctl": 8,
+    "n_cars_start": 10,
+    "runtime_s": 1.3
+   }
+  },
+  "R19_ou_20cars": {
+   "BCC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 4.48031204874718,
+    "min_ttc_s": 1.5655625112397173,
+    "mean_abs_jerk": 0.31055761513027047,
+    "energy_kwh_per_car": 0.10113356624953385,
+    "mean_speed": 8.470610820331387,
+    "lead_mean_speed": 8.395529852033365,
+    "mean_excess_gap_m": -0.2730045165903659,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.1725346852082352,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 0.5
+   },
+   "MPC": {
+    "collision_steps": 0,
+    "rear_collision_steps": 0,
+    "min_gap_m": 6.865219053032206,
+    "min_ttc_s": 2.3854843613468697,
+    "mean_abs_jerk": 0.5627060305829645,
+    "energy_kwh_per_car": 0.13576205819043885,
+    "mean_speed": 8.626015345005552,
+    "lead_mean_speed": 8.395529852033365,
+    "mean_excess_gap_m": 0.00017936452099509928,
+    "cutin_exposure_pct": 0.0,
+    "speed_std_amp_max": 1.033945889251369,
+    "mean_iF": NaN,
+    "n_ctl": 18,
+    "n_cars_start": 20,
+    "runtime_s": 2.9
+   }
+  }
+ },
+ "summary": {
+  "all": {
+   "BCC": {
+    "n": 60,
+    "scen_with_collision": 10,
+    "worst_min_gap_m": -8.997841145884422,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": 7.0677658376664505,
+    "cutin_exposure_pct": 11.804384466696751,
+    "median_speed_amp": 1.1220200663383046,
+    "mean_abs_jerk": 0.7450118507226543,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 60,
+    "scen_with_collision": 5,
+    "worst_min_gap_m": -2.4175294440569814,
+    "energy_vs_BCC": 0.9597531453734464,
+    "speed_vs_BCC": 1.0815313691600017,
+    "mean_excess_gap_m": 0.008608799080719013,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9937120206994947,
+    "mean_abs_jerk": 0.38314589216544037,
+    "mean_iF": NaN
+   }
+  },
+  "cut_in": {
+   "BCC": {
+    "n": 5,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 3.1363266622008723,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": 2.2148819926755916,
+    "cutin_exposure_pct": 0.5657142857142857,
+    "median_speed_amp": NaN,
+    "mean_abs_jerk": 0.2762921110736076,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 5,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 3.136368224697435,
+    "energy_vs_BCC": 0.8811969598899279,
+    "speed_vs_BCC": 1.033300310454561,
+    "mean_excess_gap_m": -0.12264331315340675,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": NaN,
+    "mean_abs_jerk": 0.1479659704854753,
+    "mean_iF": NaN
+   }
+  },
+  "internal_stop": {
+   "BCC": {
+    "n": 5,
+    "scen_with_collision": 4,
+    "worst_min_gap_m": -1.5814000589389252,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": 35.90984790726989,
+    "cutin_exposure_pct": 39.1264247669062,
+    "median_speed_amp": 2.0366938159966557,
+    "mean_abs_jerk": 0.34487633998766504,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 5,
+    "scen_with_collision": 4,
+    "worst_min_gap_m": -2.4175294440569814,
+    "energy_vs_BCC": 1.0002528418728462,
+    "speed_vs_BCC": 1.3183827123643164,
+    "mean_excess_gap_m": -0.1398707941861908,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 1.8762038000919685,
+    "mean_abs_jerk": 0.2492033355723696,
+    "mean_iF": NaN
+   }
+  },
+  "mixed traffic": {
+   "BCC": {
+    "n": 1,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 12.593874207715885,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": 10.416452700789057,
+    "cutin_exposure_pct": 3.693877551020408,
+    "median_speed_amp": 0.8526646886510634,
+    "mean_abs_jerk": 0.27112047028638964,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 1,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 10.066355623024037,
+    "energy_vs_BCC": 0.9419594807497788,
+    "speed_vs_BCC": 1.1389644639669254,
+    "mean_excess_gap_m": -0.011518469429639085,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9863383738648683,
+    "mean_abs_jerk": 0.2953519442162758,
+    "mean_iF": NaN
+   }
+  },
+  "parameters": {
+   "BCC": {
+    "n": 1,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 9.565379992794533,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": -0.014721896951123999,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9909592492049926,
+    "mean_abs_jerk": 0.2688037209627689,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 1,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 8.685434993381364,
+    "energy_vs_BCC": 0.8240708561214313,
+    "speed_vs_BCC": 1.0096797104802906,
+    "mean_excess_gap_m": -0.01182156311080422,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.955527981473247,
+    "mean_abs_jerk": 0.20771828249878627,
+    "mean_iF": NaN
+   }
+  },
+  "platoon length": {
+   "BCC": {
+    "n": 2,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 2.3093649453675766,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": -0.18813342845091463,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 1.0275448741468094,
+    "mean_abs_jerk": 0.24191229207565879,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 2,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 6.165296626144794,
+    "energy_vs_BCC": 1.0441877943635953,
+    "speed_vs_BCC": 0.9868120855831651,
+    "mean_excess_gap_m": -0.006073431698128292,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9914936744445224,
+    "mean_abs_jerk": 0.2962518584601901,
+    "mean_iF": NaN
+   }
+  },
+  "random OU": {
+   "BCC": {
+    "n": 20,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 0.8193951964660187,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": -0.3184404831574261,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 1.0750017190236598,
+    "mean_abs_jerk": 0.3841448551935106,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 20,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 6.365438780207114,
+    "energy_vs_BCC": 1.2456093801881938,
+    "speed_vs_BCC": 1.0001591761385993,
+    "mean_excess_gap_m": 0.00587919959513397,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9914812026241465,
+    "mean_abs_jerk": 0.6476696013862874,
+    "mean_iF": NaN
+   }
+  },
+  "rear_sensor": {
+   "BCC": {
+    "n": 5,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 9.31869621933879,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": 11.606150247954462,
+    "cutin_exposure_pct": 20.556321783862767,
+    "median_speed_amp": 1.5000160690209976,
+    "mean_abs_jerk": 4.779760036739067,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 5,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 16.339127174208357,
+    "energy_vs_BCC": 0.4160850181720555,
+    "speed_vs_BCC": 1.0932215660718858,
+    "mean_excess_gap_m": 0.002562140340129827,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9948082829553989,
+    "mean_abs_jerk": 0.2328007533153839,
+    "mean_iF": NaN
+   }
+  },
+  "rear_slowdown": {
+   "BCC": {
+    "n": 5,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 16.26081719729109,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": 11.613132059314967,
+    "cutin_exposure_pct": 20.633516483516484,
+    "median_speed_amp": NaN,
+    "mean_abs_jerk": 0.10679486140349895,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 5,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 16.699736065174648,
+    "energy_vs_BCC": 0.9178300593051726,
+    "speed_vs_BCC": 1.1109751876108585,
+    "mean_excess_gap_m": -0.010219619547897654,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": NaN,
+    "mean_abs_jerk": 0.04659269598729625,
+    "mean_iF": NaN
+   }
+  },
+  "rear_stop": {
+   "BCC": {
+    "n": 5,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 15.839236467733258,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": 32.150812900659574,
+    "cutin_exposure_pct": 55.04502847202055,
+    "median_speed_amp": 2.2760238795254586,
+    "mean_abs_jerk": 0.2697258835348754,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 5,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 4.683656676326905,
+    "energy_vs_BCC": 1.0531966985211603,
+    "speed_vs_BCC": 1.5223389730297174,
+    "mean_excess_gap_m": -0.03596364339217436,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 1.0833644748669207,
+    "mean_abs_jerk": 0.0989020680425577,
+    "mean_iF": NaN
+   }
+  },
+  "sensing": {
+   "BCC": {
+    "n": 1,
+    "scen_with_collision": 1,
+    "worst_min_gap_m": 1.324665291126621,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": 11.468716034264226,
+    "cutin_exposure_pct": 24.891304347826086,
+    "median_speed_amp": 0.8135592301809205,
+    "mean_abs_jerk": 2.898865697090469,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 1,
+    "scen_with_collision": 1,
+    "worst_min_gap_m": -0.4083902309843097,
+    "energy_vs_BCC": 1.1433694760023543,
+    "speed_vs_BCC": 1.5172563132973738,
+    "mean_excess_gap_m": 1.9395791421394113,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 1.1353362635514268,
+    "mean_abs_jerk": 1.7768487221101013,
+    "mean_iF": NaN
+   }
+  },
+  "speed range": {
+   "BCC": {
+    "n": 2,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 4.2361505394882215,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": -0.08333193196155031,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9914033978980753,
+    "mean_abs_jerk": 0.2593865554973465,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 2,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 6.007098059421082,
+    "energy_vs_BCC": 1.1168030222192273,
+    "speed_vs_BCC": 1.0178832718536763,
+    "mean_excess_gap_m": -0.00115294915558797,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9843150302926102,
+    "mean_abs_jerk": 0.3453924223208019,
+    "mean_iF": NaN
+   }
+  },
+  "stops": {
+   "BCC": {
+    "n": 1,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 1.7649258398242296,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": -0.1491610554059288,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9644721398390188,
+    "mean_abs_jerk": 0.560334533187359,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 1,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 6.36743567697431,
+    "energy_vs_BCC": 1.07268528326223,
+    "speed_vs_BCC": 1.0007746468057352,
+    "mean_excess_gap_m": 0.024469514437958848,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9854070736618687,
+    "mean_abs_jerk": 0.6424313837778142,
+    "mean_iF": NaN
+   }
+  },
+  "tailgater": {
+   "BCC": {
+    "n": 5,
+    "scen_with_collision": 5,
+    "worst_min_gap_m": -8.997841145884422,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": -11.551256513582636,
+    "cutin_exposure_pct": 0.008571428571428572,
+    "median_speed_amp": 1.7731643555977026,
+    "mean_abs_jerk": 0.472129374145398,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 5,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 14.056055746425614,
+    "energy_vs_BCC": 0.6037316538560121,
+    "speed_vs_BCC": 0.9061828023166236,
+    "mean_excess_gap_m": 0.00047667386885073376,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9924894994870301,
+    "mean_abs_jerk": 0.13485862183617842,
+    "mean_iF": NaN
+   }
+  },
+  "traffic wave": {
+   "BCC": {
+    "n": 2,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 12.614190782244023,
+    "energy_vs_BCC": 1.0,
+    "speed_vs_BCC": 1.0,
+    "mean_excess_gap_m": -0.23071905509747248,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.9387043979999854,
+    "mean_abs_jerk": 0.38409939419774325,
+    "mean_iF": NaN
+   },
+   "MPC": {
+    "n": 2,
+    "scen_with_collision": 0,
+    "worst_min_gap_m": 15.6789349157051,
+    "energy_vs_BCC": 1.3448787896908163,
+    "speed_vs_BCC": 1.0034273490051708,
+    "mean_excess_gap_m": 0.0004904354822061045,
+    "cutin_exposure_pct": 0.0,
+    "median_speed_amp": 0.984726350473728,
+    "mean_abs_jerk": 0.6390526909197037,
+    "mean_iF": NaN
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "id": "rear_slowdown_00",
+   "family": "rear_slowdown",
+   "car_number": 15,
+   "v_des": 19.882935553603282,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.822459371601852,
+    "reaction_time": 0.7426295537402082
+   },
+   "description": "Trailing car slows 18 -> 7 m/s for 21 s while the lead cruises."
+  },
+  {
+   "id": "rear_slowdown_01",
+   "family": "rear_slowdown",
+   "car_number": 15,
+   "v_des": 17.07745229375583,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.613118427429704,
+    "reaction_time": 0.7291787106477625
+   },
+   "description": "Trailing car slows 15 -> 8 m/s for 18 s while the lead cruises."
+  },
+  {
+   "id": "rear_slowdown_02",
+   "family": "rear_slowdown",
+   "car_number": 15,
+   "v_des": 23.94970477781534,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.03301851070241,
+    "reaction_time": 0.7337941327934
+   },
+   "description": "Trailing car slows 22 -> 15 m/s for 29 s while the lead cruises."
+  },
+  {
+   "id": "rear_slowdown_03",
+   "family": "rear_slowdown",
+   "car_number": 10,
+   "v_des": 18.01895124118333,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.979950645869737,
+    "reaction_time": 0.7367492223414139
+   },
+   "description": "Trailing car slows 16 -> 10 m/s for 26 s while the lead cruises."
+  },
+  {
+   "id": "rear_slowdown_04",
+   "family": "rear_slowdown",
+   "car_number": 15,
+   "v_des": 16.357484031627997,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.5483157163844705,
+    "reaction_time": 0.7609419571885103
+   },
+   "description": "Trailing car slows 14 -> 9 m/s for 20 s while the lead cruises."
+  },
+  {
+   "id": "rear_stop_00",
+   "family": "rear_stop",
+   "car_number": 15,
+   "v_des": 20.088492612273054,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.245245946583752,
+    "reaction_time": 0.8031555680337532
+   },
+   "description": "Trailing car brakes to a stop from 18 m/s and stays stopped."
+  },
+  {
+   "id": "rear_stop_01",
+   "family": "rear_stop",
+   "car_number": 12,
+   "v_des": 16.636036967982058,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.06609998697323,
+    "reaction_time": 0.751845583033255
+   },
+   "description": "Trailing car brakes to a stop from 15 m/s and stays stopped."
+  },
+  {
+   "id": "rear_stop_02",
+   "family": "rear_stop",
+   "car_number": 8,
+   "v_des": 18.50008237971346,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.577772723367431,
+    "reaction_time": 0.8983777207406524
+   },
+   "description": "Trailing car brakes to a stop from 17 m/s and stays stopped."
+  },
+  {
+   "id": "rear_stop_03",
+   "family": "rear_stop",
+   "car_number": 8,
+   "v_des": 17.350117691676573,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.069177389171525,
+    "reaction_time": 0.956749134851437
+   },
+   "description": "Trailing car brakes to a stop from 15 m/s and stays stopped."
+  },
+  {
+   "id": "rear_stop_04",
+   "family": "rear_stop",
+   "car_number": 15,
+   "v_des": 19.76401543472396,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.358666276375889,
+    "reaction_time": 0.980005263160169
+   },
+   "description": "Trailing car brakes to a stop from 18 m/s and stays stopped."
+  },
+  {
+   "id": "tailgater_00",
+   "family": "tailgater",
+   "car_number": 12,
+   "v_des": 18.214877750038927,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.006376764090509,
+    "reaction_time": 0.9082161797355357
+   },
+   "tailgater_at": 9.153877411694573,
+   "tailgater_dv": 5.991097179584395,
+   "description": "Trailing car turns into an aggressive tailgater."
+  },
+  {
+   "id": "tailgater_01",
+   "family": "tailgater",
+   "car_number": 12,
+   "v_des": 16.223208939417287,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.028766732281227,
+    "reaction_time": 0.9809668247459065
+   },
+   "tailgater_at": 17.001879945333208,
+   "tailgater_dv": 4.016409523865098,
+   "description": "Trailing car turns into an aggressive tailgater."
+  },
+  {
+   "id": "tailgater_02",
+   "family": "tailgater",
+   "car_number": 12,
+   "v_des": 27.75127685255255,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.300992137719332,
+    "reaction_time": 0.8351237091520849
+   },
+   "tailgater_at": 17.77606678896466,
+   "tailgater_dv": 4.163748378474601,
+   "description": "Trailing car turns into an aggressive tailgater."
+  },
+  {
+   "id": "tailgater_03",
+   "family": "tailgater",
+   "car_number": 10,
+   "v_des": 20.116194535217254,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.792383090186358,
+    "reaction_time": 0.7166776044841737
+   },
+   "tailgater_at": 10.817879270254686,
+   "tailgater_dv": 5.783872470080259,
+   "description": "Trailing car turns into an aggressive tailgater."
+  },
+  {
+   "id": "tailgater_04",
+   "family": "tailgater",
+   "car_number": 8,
+   "v_des": 27.430965488773843,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.161292106700436,
+    "reaction_time": 0.8691688727745568
+   },
+   "tailgater_at": 5.9127004291172645,
+   "tailgater_dv": 4.6429698619552555,
+   "description": "Trailing car turns into an aggressive tailgater."
+  },
+  {
+   "id": "rear_sensor_00",
+   "family": "rear_sensor",
+   "car_number": 12,
+   "v_des": 24.815341420576374,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.784431158957156,
+    "reaction_time": 0.9167840456250357
+   },
+   "rear_noise": 2.122241212900046,
+   "rear_dropout": 0.2849296775120903,
+   "description": "Rear sensor noise 2.1 m, dropout 0.28; wavy lead."
+  },
+  {
+   "id": "rear_sensor_01",
+   "family": "rear_sensor",
+   "car_number": 15,
+   "v_des": 15.97237912710915,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.765882988378362,
+    "reaction_time": 0.9467667733995222
+   },
+   "rear_noise": 2.991177940906258,
+   "rear_dropout": 0.22584924757024033,
+   "description": "Rear sensor noise 3.0 m, dropout 0.23; wavy lead."
+  },
+  {
+   "id": "rear_sensor_02",
+   "family": "rear_sensor",
+   "car_number": 8,
+   "v_des": 27.180523738743226,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.171163266228838,
+    "reaction_time": 0.7768566158812209
+   },
+   "rear_noise": 2.966505331312657,
+   "rear_dropout": 0.07609501714304875,
+   "description": "Rear sensor noise 3.0 m, dropout 0.08; wavy lead."
+  },
+  {
+   "id": "rear_sensor_03",
+   "family": "rear_sensor",
+   "car_number": 12,
+   "v_des": 18.48774644088319,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.322348791885829,
+    "reaction_time": 0.7418849395066891
+   },
+   "rear_noise": 1.3670477966003565,
+   "rear_dropout": 0.2846738079466899,
+   "description": "Rear sensor noise 1.4 m, dropout 0.28; wavy lead."
+  },
+  {
+   "id": "rear_sensor_04",
+   "family": "rear_sensor",
+   "car_number": 15,
+   "v_des": 27.101785114794822,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.599061774784383,
+    "reaction_time": 0.8098625398499608
+   },
+   "rear_noise": 2.723053393369083,
+   "rear_dropout": 0.21732830377736095,
+   "description": "Rear sensor noise 2.7 m, dropout 0.22; wavy lead."
+  },
+  {
+   "id": "cut_in_00",
+   "family": "cut_in",
+   "car_number": 8,
+   "v_des": 17.902839443427847,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.042248001407309,
+    "reaction_time": 0.7531861288817867
+   },
+   "cut_ins": [
+    [
+     26.310598554413723,
+     4,
+     4.21265694746254,
+     -2.3341434879440417
+    ],
+    [
+     51.94632166726135,
+     4,
+     7.48730080204674,
+     -0.7409518446304606
+    ]
+   ],
+   "description": "2 cut-in(s) into the platoon."
+  },
+  {
+   "id": "cut_in_01",
+   "family": "cut_in",
+   "car_number": 12,
+   "v_des": 22.858242683034923,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.338652611620686,
+    "reaction_time": 0.7320300042900445
+   },
+   "cut_ins": [
+    [
+     20.08964081047415,
+     2,
+     6.043533951128367,
+     -2.0572446632505352
+    ],
+    [
+     20.575978139053753,
+     10,
+     6.927349885041958,
+     0.13683141227707774
+    ]
+   ],
+   "description": "2 cut-in(s) into the platoon."
+  },
+  {
+   "id": "cut_in_02",
+   "family": "cut_in",
+   "car_number": 15,
+   "v_des": 19.218487776965578,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.706973661129784,
+    "reaction_time": 0.9412736331774454
+   },
+   "cut_ins": [
+    [
+     16.103460006281765,
+     6,
+     3.052739904937043,
+     0.7358732715704739
+    ],
+    [
+     17.129716056100985,
+     9,
+     6.049924934484531,
+     -1.984703579754917
+    ]
+   ],
+   "description": "2 cut-in(s) into the platoon."
+  },
+  {
+   "id": "cut_in_03",
+   "family": "cut_in",
+   "car_number": 10,
+   "v_des": 25.968589162112146,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.368215781684015,
+    "reaction_time": 0.7304542508623999
+   },
+   "cut_ins": [
+    [
+     32.11155355497928,
+     1,
+     6.907613953629684,
+     -1.0663296513952316
+    ]
+   ],
+   "description": "1 cut-in(s) into the platoon."
+  },
+  {
+   "id": "cut_in_04",
+   "family": "cut_in",
+   "car_number": 12,
+   "v_des": 17.476008994664397,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.980658757713467,
+    "reaction_time": 0.8612072265600036
+   },
+   "cut_ins": [
+    [
+     22.94942095146184,
+     6,
+     7.207079984911408,
+     0.3881086956764044
+    ],
+    [
+     53.2850557369596,
+     8,
+     7.876152266492136,
+     -2.856157142390703
+    ]
+   ],
+   "description": "2 cut-in(s) into the platoon."
+  },
+  {
+   "id": "internal_stop_00",
+   "family": "internal_stop",
+   "car_number": 10,
+   "v_des": 15.238980992557096,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.499651718290152,
+    "reaction_time": 0.8296722864760795
+   },
+   "stop_car": [
+    7,
+    17.572633636444372
+   ],
+   "description": "A car inside the platoon brakes to a full stop and stays stopped."
+  },
+  {
+   "id": "internal_stop_01",
+   "family": "internal_stop",
+   "car_number": 15,
+   "v_des": 20.874306860126346,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.441951809546188,
+    "reaction_time": 0.743840016216692
+   },
+   "stop_car": [
+    6,
+    11.30628392785063
+   ],
+   "description": "A car inside the platoon brakes to a full stop and stays stopped."
+  },
+  {
+   "id": "internal_stop_02",
+   "family": "internal_stop",
+   "car_number": 8,
+   "v_des": 24.27749171398409,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.441203670130104,
+    "reaction_time": 0.7888343826594407
+   },
+   "stop_car": [
+    2,
+    22.94884063500462
+   ],
+   "description": "A car inside the platoon brakes to a full stop and stays stopped."
+  },
+  {
+   "id": "internal_stop_03",
+   "family": "internal_stop",
+   "car_number": 15,
+   "v_des": 19.583916972498344,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 6.146707781002189,
+    "reaction_time": 0.9996239166991272
+   },
+   "stop_car": [
+    7,
+    24.123538192499055
+   ],
+   "description": "A car inside the platoon brakes to a full stop and stays stopped."
+  },
+  {
+   "id": "internal_stop_04",
+   "family": "internal_stop",
+   "car_number": 12,
+   "v_des": 21.937382316927295,
+   "type": "synthetic",
+   "dur": 70.0,
+   "params": {
+    "min_dis": 5.137774809258046,
+    "reaction_time": 0.7867508520149711
+   },
+   "stop_car": [
+    7,
+    14.084076787096237
+   ],
+   "description": "A car inside the platoon brakes to a full stop and stays stopped."
+  },
+  {
+   "id": "H01_long_platoon_30",
+   "family": "platoon length",
+   "car_number": 30,
+   "v_des": 15.0,
+   "type": "synthetic",
+   "dur": 59.0,
+   "ood_axis": "30 cars (training: always 15)",
+   "description": "30-car platoon, two full stops with short holds."
+  },
+  {
+   "id": "H02_short_platoon_5",
+   "family": "platoon length",
+   "car_number": 5,
+   "v_des": 20.0,
+   "type": "synthetic",
+   "dur": 50.0,
+   "ood_axis": "5 cars (training: always 15)",
+   "description": "5-car platoon, 20 -> 8 -> 20 m/s speed drop."
+  },
+  {
+   "id": "H03_fast_wave_7s",
+   "family": "traffic wave",
+   "car_number": 15,
+   "v_des": 19.0,
+   "type": "synthetic",
+   "dur": 60.0,
+   "ood_axis": "wave period 7 s (training: 12-22 s)",
+   "description": "Fast sinusoidal lead oscillation 16 +/- 3 m/s, period 7 s."
+  },
+  {
+   "id": "H04_slow_large_wave",
+   "family": "traffic wave",
+   "car_number": 15,
+   "v_des": 24.0,
+   "type": "synthetic",
+   "dur": 80.0,
+   "ood_axis": "amplitude 6 m/s, period 32 s (training: 2.5-4.5 m/s, 12-22 s)",
+   "description": "Large slow wave 18 +/- 6 m/s, period 32 s."
+  },
+  {
+   "id": "H05_high_speed_30",
+   "family": "speed range",
+   "car_number": 15,
+   "v_des": 30.0,
+   "type": "synthetic",
+   "dur": 50.0,
+   "ood_axis": "v_des 30 m/s (training: 12-28 m/s)",
+   "description": "30 m/s cruise with a -4 m/s^2 drop to 14 m/s and recovery."
+  },
+  {
+   "id": "H06_crawl_jam",
+   "family": "speed range",
+   "car_number": 15,
+   "v_des": 7.0,
+   "type": "synthetic",
+   "dur": 60.0,
+   "ood_axis": "v_des 7 m/s, crawl speeds 0-6 m/s (training: v_des 12-28 m/s)",
+   "description": "Congested crawl: repeated short stops and 1-6 m/s creeping."
+  },
+  {
+   "id": "H07_repeated_short_stops",
+   "family": "stops",
+   "car_number": 15,
+   "v_des": 18.0,
+   "type": "synthetic",
+   "dur": 62.400000000000006,
+   "ood_axis": "three back-to-back stops with 2 s holds (training: single stops, 10-20 s holds)",
+   "description": "Three -5 m/s^2 stops from 18 m/s with 2 s holds and quick relaunches."
+  },
+  {
+   "id": "H08_param_shift",
+   "family": "parameters",
+   "car_number": 15,
+   "v_des": 16.0,
+   "type": "synthetic",
+   "dur": 42.0,
+   "params": {
+    "min_dis": 8.0,
+    "reaction_time": 1.2
+   },
+   "ood_axis": "min_dis 8 m, reaction_time 1.2 s (training: 5-7 m, 0.7-1.0 s)",
+   "description": "Stop-and-go with a longer standstill gap and time gap than in training."
+  },
+  {
+   "id": "H09_mixed_sluggish_humans",
+   "family": "mixed traffic",
+   "car_number": 20,
+   "v_des": 20.0,
+   "type": "synthetic",
+   "dur": 70.0,
+   "ood_axis": "20 cars, 4 sluggish IDM humans with T = 2.0 s, a_max 0.8 (training: 15 cars, 1-2 humans, T <= 1.6 s, a_max >= 1.2)",
+   "description": "20-car mixed platoon, 4 sluggish human drivers, random OU lead."
+  },
+  {
+   "id": "H10_heavy_sensor_degradation",
+   "family": "sensing",
+   "car_number": 15,
+   "v_des": 15.0,
+   "type": "synthetic",
+   "dur": 39.5,
+   "sensor_delay": 0.4,
+   "sensor_noise": 0.6,
+   "ood_axis": "sensor delay 0.4 s, noise 0.6 m (training: <= 0.3 s, <= 0.5 m)",
+   "description": "Stop-and-go with sensing worse than anything seen in training. All controllers get the same sensors."
+  },
+  {
+   "id": "R00_ou_10cars",
+   "family": "random OU",
+   "car_number": 10,
+   "v_des": 19.528227560127988,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261215,
+   "ood_axis": "10 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 13.5 m/s, 10 cars, seed 20261215."
+  },
+  {
+   "id": "R01_ou_20cars",
+   "family": "random OU",
+   "car_number": 20,
+   "v_des": 22.810576017775464,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261216,
+   "ood_axis": "20 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 16.6 m/s, 20 cars, seed 20261216."
+  },
+  {
+   "id": "R02_ou_25cars",
+   "family": "random OU",
+   "car_number": 25,
+   "v_des": 13.617688947736868,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261217,
+   "ood_axis": "25 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 9.6 m/s, 25 cars, seed 20261217."
+  },
+  {
+   "id": "R03_ou_10cars",
+   "family": "random OU",
+   "car_number": 10,
+   "v_des": 24.024718464617127,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261218,
+   "ood_axis": "10 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 19.9 m/s, 10 cars, seed 20261218."
+  },
+  {
+   "id": "R04_ou_20cars",
+   "family": "random OU",
+   "car_number": 20,
+   "v_des": 20.336509399916377,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261219,
+   "ood_axis": "20 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 11.4 m/s, 20 cars, seed 20261219."
+  },
+  {
+   "id": "R05_ou_25cars",
+   "family": "random OU",
+   "car_number": 25,
+   "v_des": 12.47225787918348,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261220,
+   "ood_axis": "25 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 8.7 m/s, 25 cars, seed 20261220."
+  },
+  {
+   "id": "R06_ou_10cars",
+   "family": "random OU",
+   "car_number": 10,
+   "v_des": 25.093662439150645,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261221,
+   "ood_axis": "10 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 21.4 m/s, 10 cars, seed 20261221."
+  },
+  {
+   "id": "R07_ou_20cars",
+   "family": "random OU",
+   "car_number": 20,
+   "v_des": 20.189584590434876,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261222,
+   "ood_axis": "20 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 15.9 m/s, 20 cars, seed 20261222."
+  },
+  {
+   "id": "R08_ou_25cars",
+   "family": "random OU",
+   "car_number": 25,
+   "v_des": 22.48363074543803,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261223,
+   "ood_axis": "25 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 16.6 m/s, 25 cars, seed 20261223."
+  },
+  {
+   "id": "R09_ou_10cars",
+   "family": "random OU",
+   "car_number": 10,
+   "v_des": 23.692171043310477,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261224,
+   "ood_axis": "10 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 19.2 m/s, 10 cars, seed 20261224."
+  },
+  {
+   "id": "R10_ou_20cars",
+   "family": "random OU",
+   "car_number": 20,
+   "v_des": 25.58018031713793,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261225,
+   "ood_axis": "20 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 19.9 m/s, 20 cars, seed 20261225."
+  },
+  {
+   "id": "R11_ou_25cars",
+   "family": "random OU",
+   "car_number": 25,
+   "v_des": 18.50956141214192,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261226,
+   "ood_axis": "25 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 14.1 m/s, 25 cars, seed 20261226."
+  },
+  {
+   "id": "R12_ou_10cars",
+   "family": "random OU",
+   "car_number": 10,
+   "v_des": 24.243736397620275,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261227,
+   "ood_axis": "10 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 19.7 m/s, 10 cars, seed 20261227."
+  },
+  {
+   "id": "R13_ou_20cars",
+   "family": "random OU",
+   "car_number": 20,
+   "v_des": 25.654801342241683,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261228,
+   "ood_axis": "20 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 21.7 m/s, 20 cars, seed 20261228."
+  },
+  {
+   "id": "R14_ou_25cars",
+   "family": "random OU",
+   "car_number": 25,
+   "v_des": 22.31046188478139,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261229,
+   "ood_axis": "25 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 15.9 m/s, 25 cars, seed 20261229."
+  },
+  {
+   "id": "R15_ou_10cars",
+   "family": "random OU",
+   "car_number": 10,
+   "v_des": 27.589909086406603,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261230,
+   "ood_axis": "10 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 22.4 m/s, 10 cars, seed 20261230."
+  },
+  {
+   "id": "R16_ou_20cars",
+   "family": "random OU",
+   "car_number": 20,
+   "v_des": 26.216738510835896,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261231,
+   "ood_axis": "20 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 17.8 m/s, 20 cars, seed 20261231."
+  },
+  {
+   "id": "R17_ou_25cars",
+   "family": "random OU",
+   "car_number": 25,
+   "v_des": 20.242798871743645,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261232,
+   "ood_axis": "25 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 17.1 m/s, 25 cars, seed 20261232."
+  },
+  {
+   "id": "R18_ou_10cars",
+   "family": "random OU",
+   "car_number": 10,
+   "v_des": 17.99007366063154,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261233,
+   "ood_axis": "10 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 14.5 m/s, 10 cars, seed 20261233."
+  },
+  {
+   "id": "R19_ou_20cars",
+   "family": "random OU",
+   "car_number": 20,
+   "v_des": 14.409382727430666,
+   "type": "synthetic",
+   "dur": 90.0,
+   "seed": 20261234,
+   "ood_axis": "20 cars; OU lead generator (not in training)",
+   "description": "Random OU lead, mean 10.1 m/s, 20 cars, seed 20261234."
+  }
+ ]
+}

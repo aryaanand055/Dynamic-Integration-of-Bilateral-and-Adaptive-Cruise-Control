@@ -1,0 +1,41 @@
+{
+ "candidates": {
+  "default": {
+   "weights": "q_e=1,q_v=2,r_u=0.5,r_d=4",
+   "collisions": 4,
+   "energy_vs_BCC": 0.945175081417148,
+   "jerk": 0.38797371452696244
+  },
+  "smooth": {
+   "weights": "q_e=0.5,q_v=1,r_u=1,r_d=10",
+   "collisions": 4,
+   "energy_vs_BCC": 1.151353752399263,
+   "jerk": 0.38229639575631563
+  },
+  "tight": {
+   "weights": "q_e=2,q_v=3,r_u=0.2,r_d=2",
+   "collisions": 4,
+   "energy_vs_BCC": 0.9209009407760805,
+   "jerk": 0.5093944164168133
+  },
+  "eco": {
+   "weights": "q_e=0.3,q_v=1,r_u=2,r_d=8",
+   "collisions": 7,
+   "energy_vs_BCC": 1.0954237045906638,
+   "jerk": 0.34127943331243554
+  },
+  "vel": {
+   "weights": "q_e=0.5,q_v=4,r_u=0.5,r_d=4",
+   "collisions": 3,
+   "energy_vs_BCC": 0.8963530367222949,
+   "jerk": 0.34707644103789875
+  },
+  "safe": {
+   "weights": "q_e=1,q_v=2,r_u=0.5,r_d=4,s_min_extra=3",
+   "collisions": 4,
+   "energy_vs_BCC": 0.9453225416379389,
+   "jerk": 0.38744869732198567
+  }
+ },
+ "best": "vel"
+}
