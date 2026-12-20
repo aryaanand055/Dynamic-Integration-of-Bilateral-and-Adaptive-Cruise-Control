@@ -25,11 +25,16 @@ from evaluation.bcc_stress_scenarios import make_scenario, FAMILIES as STRESS_FA
 OBS_DIM = 8
 OBS_DIM_RESIDUAL = 9   # + the SAE rule's current iF
 OBS_DIM_RESIDUAL3 = 10  # + rear inverse time-to-collision (closing speed / rear gap)
-MODES = ('learned', 'residual', 'residual3', 'mpc_if', 'mpc_res', 'accel')
-OBS_DIMS = {'learned': 8, 'residual': 9, 'residual3': 10, 'mpc_if': 9, 'mpc_res': 10, 'accel': 9}
+MODES = ('learned', 'residual', 'residual3', 'mpc_if', 'mpc_res', 'accel', 'mpc_if2', 'mpc_res2')
+OBS_DIMS = {'learned': 8, 'residual': 9, 'residual3': 10, 'mpc_if': 9, 'mpc_res': 10, 'accel': 9, 'mpc_if2': 9, 'mpc_res2': 10}
 MODE_CONTROLLER = {'learned': 'LEARNED', 'residual': 'RESIDUAL', 'residual3': 'RESIDUAL',
-                   'mpc_if': 'MPC_IF', 'mpc_res': 'MPC_RES', 'accel': 'ACCEL'}
-REAR_SHAPED = ('residual3', 'mpc_if', 'mpc_res', 'accel')   # v3 rear-threat shaping + extra tailgaters
+                   'mpc_if': 'MPC_IF', 'mpc_res': 'MPC_RES', 'accel': 'ACCEL',
+                   'mpc_if2': 'MPC_IF', 'mpc_res2': 'MPC_RES'}
+# A2 (mpc_if2): bilateral MPC with the soft rear-gap constraint. B2 (mpc_res2): extra wave-damping
+# weight and a small penalty on the size of the learned correction.
+MODE_MPC_PARAMS = {'mpc_if2': {'rear_constraint': True}}
+B2_REWARD = {'wave_extra': 2.0, 'correction': 0.1}
+REAR_SHAPED = ('residual3', 'mpc_if', 'mpc_res', 'accel', 'mpc_if2', 'mpc_res2')   # v3 rear-threat shaping + extra tailgaters
 # Lagrangian safety constraint (mode accel): reward -= lam * safety_cost, lam updated per episode by
 # dual ascent so that the mean per-step safety cost stays below LAG['target'].
 # v2 of the dual update (the first, lr 0.05/target 0.002 relative, drove lam to its cap within 100k
@@ -186,7 +191,7 @@ class BlendTrafficEnv(VecEnv):
             o = np.append(o, np.float32(2.0 * getattr(car, '_sae_if', 1.0) - 1.0))
         if mode in REAR_SHAPED:
             o = np.append(o, np.float32(rear_ittc))
-        if mode == 'mpc_res':
+        if mode in ('mpc_res', 'mpc_res2'):
             o = np.append(o, np.float32(getattr(car, '_mpc_nominal', 0.0) / 3.0))
         return o
 
@@ -209,6 +214,7 @@ class BlendTrafficEnv(VecEnv):
         p.update(v_des=self.sc['v_des'], car_number=N_CARS, max_v=32.0)
         self.params = p
         city = BlendCity(MODE_CONTROLLER[self.mode])
+        city.mpc_params = dict(MODE_MPC_PARAMS.get(self.mode, {}))
         args = [p[k] for k in ['car_number', 'kd', 'kv', 'kc', 'v_des', 'max_v', 'min_v', 'min_dis',
                                'reaction_time', 'headway_time', 'max_a', 'min_a', 'min_gap']]
         city.init(*args, dt=DT, sensor_delay=self.sc.get('sensor_delay', 0.0),
@@ -315,6 +321,8 @@ class BlendTrafficEnv(VecEnv):
             wv = max(0.0, a * a - front.acceleration ** 2) / 9.0
             parts = {'energy': e, 'comfort': c, 'balloon': balloon, 'front_safety': fs, 'rear_safety': rs, 'wave': wv}
             r[j] = -sum(W[k] * parts[k] for k in W)
+            if self.mode == 'mpc_res2':
+                r[j] -= B2_REWARD['wave_extra'] * W['wave'] * wv + B2_REWARD['correction'] * getattr(car, 'rl_action', 0.0) ** 2
             if self.mode == 'accel':
                 safety = W['front_safety'] * fs + W['rear_safety'] * rs
                 r[j] -= (self.lam - 1.0) * safety       # weight 1 already in r; lam scales the rest

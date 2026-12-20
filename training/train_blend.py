@@ -79,7 +79,7 @@ def main():
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--timesteps', type=int, default=300_000)
     ap.add_argument('--out', default='results/blend_v1')
-    ap.add_argument('--mode', default='learned', choices=['learned', 'residual', 'residual3', 'mpc_if', 'mpc_res', 'accel'])
+    ap.add_argument('--mode', default='learned', choices=['learned', 'residual', 'residual3', 'mpc_if', 'mpc_res', 'accel', 'mpc_if2', 'mpc_res2'])
     ap.add_argument('--energy-weight', type=float, default=None, help='override REWARD_WEIGHTS[energy]')
     a = ap.parse_args()
     torch.set_num_threads(1)

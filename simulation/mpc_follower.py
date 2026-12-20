@@ -35,7 +35,11 @@ except ImportError:  # pragma: no cover
 
 # front-only weights chosen by scripts/tune_mpc.py on training-distribution scenarios (candidate "vel")
 DEFAULT_MPC = dict(N=30, q_e=0.5, q_v=4.0, r_u=0.5, r_d=4.0, rho=1e4, s_min_extra=1.0, alpha=0.4,
-                   q_b=0.5, q_r=4.0, w_c=50.0)
+                   q_b=0.5, q_r=4.0, w_c=50.0,
+                   rear_constraint=False, rho_r=1e3, sr_min_extra=1.0)
+# rear_constraint (A2): soft constraint gr_k >= min_gap + sr_min_extra - slack_r on the predicted rear gap
+# (rear car at constant speed), with a smaller penalty rho_r than the front constraint, so the front gap
+# keeps priority. Off for the front-only MPC baseline, whose QP is then unchanged.
 
 
 class MPCFollower:
@@ -48,6 +52,8 @@ class MPCFollower:
         self.dt, self.d0, self.h = dt, d0, h
         self.min_a, self.max_a = min_a, max_a
         self.s_min = min_gap + p['s_min_extra']
+        self.sr_min = min_gap + p['sr_min_extra']
+        self.rc = bool(p['rear_constraint'])
         N, al = int(p['N']), p['alpha']
         self.N = N
         A = np.array([[1, dt, -h * dt, 0, 0, 0],
@@ -77,22 +83,32 @@ class MPCFollower:
         self.D = np.eye(N) - np.eye(N, k=-1)
         Pu0 = 2 * (p['q_e'] * Ge.T @ Ge + p['q_v'] * Gv.T @ Gv + p['r_u'] * np.eye(N) + p['r_d'] * self.D.T @ self.D)
         Pu1 = 2 * (p['q_b'] * Gb.T @ Gb + p['q_r'] * Gr.T @ Gr)
-        self.P0 = np.zeros((2 * N, 2 * N)); self.P0[:N, :N] = Pu0; self.P0[N:, N:] = 2 * p['rho'] * np.eye(N)
-        self.P1 = np.zeros((2 * N, 2 * N)); self.P1[:N, :N] = Pu1
-        self.Pc = np.zeros((2 * N, 2 * N)); self.Pc[0, 0] = 2 * p['w_c']
-        mask = sp.csc_matrix(np.triu(np.ones((2 * N, 2 * N))))
+        nv = 3 * N if self.rc else 2 * N          # u, front slack[, rear slack]
+        nc = 5 * N if self.rc else 3 * N
+        self.nv, self.nc = nv, nc
+        self.P0 = np.zeros((nv, nv)); self.P0[:N, :N] = Pu0; self.P0[N:2 * N, N:2 * N] = 2 * p['rho'] * np.eye(N)
+        if self.rc:
+            self.P0[2 * N:, 2 * N:] = 2 * p['rho_r'] * np.eye(N)
+        self.P1 = np.zeros((nv, nv)); self.P1[:N, :N] = Pu1
+        self.Pc = np.zeros((nv, nv)); self.Pc[0, 0] = 2 * p['w_c']
+        mask = sp.csc_matrix(np.triu(np.ones((nv, nv))))
         mask.sort_indices()
         self._rows = mask.indices
-        self._cols = np.repeat(np.arange(2 * N), np.diff(mask.indptr))
+        self._cols = np.repeat(np.arange(nv), np.diff(mask.indptr))
         self._mask = mask
-        Acon = np.zeros((3 * N, 2 * N))
+        Acon = np.zeros((nc, nv))
         Acon[:N, :N] = np.eye(N)
         Acon[N:2 * N, :N] = Gs
-        Acon[N:2 * N, N:] = np.eye(N)
-        Acon[2 * N:, N:] = np.eye(N)
+        Acon[N:2 * N, N:2 * N] = np.eye(N)
+        Acon[2 * N:3 * N, N:2 * N] = np.eye(N)
+        if self.rc:
+            self.Ggr = self.Gam[:, 4, :]
+            Acon[3 * N:4 * N, :N] = self.Ggr
+            Acon[3 * N:4 * N, 2 * N:] = np.eye(N)
+            Acon[4 * N:, 2 * N:] = np.eye(N)
         self.solver = osqp.OSQP()
         P = mask.copy(); P.data = self.P0[self._rows, self._cols]
-        self.solver.setup(P=P, q=np.zeros(2 * N), A=sp.csc_matrix(Acon), l=np.zeros(3 * N), u=np.zeros(3 * N),
+        self.solver.setup(P=P, q=np.zeros(nv), A=sp.csc_matrix(Acon), l=np.zeros(nc), u=np.zeros(nc),
                           verbose=False, warm_start=True, eps_abs=1e-4, eps_rel=1e-4, max_iter=4000, polish=False)
         self._Pkey = (0.0, False)
 
@@ -107,7 +123,8 @@ class MPCFollower:
         """First optimal input. iF weights the bilateral term (needs rear_gap, v_rear).
         delta (m/s^2): learned correction applied through the second, constrained QP."""
         N, p = self.N, self.p
-        if rear_gap is None or v_rear is None:
+        has_rear = rear_gap is not None and v_rear is not None
+        if not has_rear:
             iF, rear_gap, v_rear = 0.0, 50.0, v
         x0 = np.array([gap - (self.d0 + self.h * v), v_front - v, a, v, rear_gap, v_rear - v])
         fe = self.Phi[:, 0, :] @ x0
@@ -118,9 +135,14 @@ class MPCFollower:
         dp = np.zeros(N); dp[0] = u_prev
         qu = 2 * (p['q_e'] * self.Ge.T @ fe + p['q_v'] * self.Gv.T @ fv - p['r_d'] * self.D.T @ dp
                   + iF * (p['q_b'] * self.Gb.T @ fb + p['q_r'] * self.Gr.T @ fr))
-        q = np.concatenate([qu, np.zeros(N)])
+        q = np.concatenate([qu, np.zeros(self.nv - N)])
         l = np.concatenate([np.full(N, self.min_a), self.s_min - fs, np.zeros(N)])
         u = np.concatenate([np.full(N, self.max_a), np.full(N, 1e9), np.full(N, 1e9)])
+        if self.rc:
+            fgr = self.Phi[:, 4, :] @ x0
+            lr = (self.sr_min - fgr) if has_rear else np.full(N, -1e9)
+            l = np.concatenate([l, lr, np.zeros(N)])
+            u = np.concatenate([u, np.full(N, 1e9), np.full(N, 1e9)])
         self._set_P(iF, False)
         self.solver.update(q=q, l=l, u=u)
         res = self.solver.solve()

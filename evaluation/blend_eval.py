@@ -59,9 +59,16 @@ def _city_for(ctrl):
             city.mpc_params = {k: float(v) if k != 'N' else int(v)
                                for k, v in (kv.split('=') for kv in ctrl.split(':', 1)[1].split(','))}
         return city, None, kind
-    if kind in ('MIF', 'MRES', 'ACL'):     # learned A / B / C
-        ctrl_name = {'MIF': 'MPC_IF', 'MRES': 'MPC_RES', 'ACL': 'ACCEL'}[kind]
-        return BlendCity(ctrl_name), ctrl.split(':', 1)[1], kind
+    if kind in ('MIF', 'MRES', 'ACL', 'MIF2', 'MRES2'):     # learned A / B / C / A2 / B2
+        ctrl_name = {'MIF': 'MPC_IF', 'MRES': 'MPC_RES', 'ACL': 'ACCEL', 'MIF2': 'MPC_IF', 'MRES2': 'MPC_RES'}[kind]
+        city = BlendCity(ctrl_name)
+        if kind == 'MIF2':
+            city.mpc_params = {'rear_constraint': True}
+        return city, ctrl.split(':', 1)[1], kind
+    if kind == 'MPCR':                       # fixed bilateral weight + rear constraint (A2's baseline)
+        city = BlendCity('MPC_FIXED', fixed_if=float(ctrl.split(':', 1)[1]))
+        city.mpc_params = {'rear_constraint': True}
+        return city, None, kind
     if kind == 'MPCF':                       # MPC with fixed bilateral weight, e.g. MPCF:0.5
         return BlendCity('MPC_FIXED', fixed_if=float(ctrl.split(':', 1)[1])), None, kind
     if kind == 'FIXED':
@@ -113,7 +120,7 @@ def build(ctrl, sc):
     for i, car in enumerate(city.cars):
         car.is_rl = (policy_path is not None and i > 0 and not getattr(car, 'is_human', False))
         car.rl_action = 0.0
-        if kind in ('IF', 'RES', 'MIF'):
+        if kind in ('IF', 'RES', 'MIF', 'MIF2'):
             car.integration_factor = 0.5   # same start as in training (env/blend_env.py)
     return city, params, policy_path, kind
 
@@ -188,9 +195,10 @@ class Events:
 
 
 def _obs(city, kind, params, policy):
-    if kind in ('MIF', 'MRES', 'ACL'):
+    if kind in ('MIF', 'MRES', 'ACL', 'MIF2', 'MRES2'):
         from env.blend_env import BlendTrafficEnv
-        return BlendTrafficEnv.city_obs(city, params['v_des'], {'MIF': 'mpc_if', 'MRES': 'mpc_res', 'ACL': 'accel'}[kind])
+        return BlendTrafficEnv.city_obs(city, params['v_des'], {'MIF': 'mpc_if', 'MRES': 'mpc_res', 'ACL': 'accel',
+                                                                'MIF2': 'mpc_if2', 'MRES2': 'mpc_res2'}[kind])
     if kind in ('IF', 'RES'):
         from env.blend_env import BlendTrafficEnv
         mode = 'learned'
@@ -266,7 +274,7 @@ def run_one(ctrl, sc):
                 excess.append(g - des)
                 exposed += int(g > des + EXPOSURE_MARGIN_M)
                 n_samples += 1
-            if getattr(car, 'integration_factor', None) is not None and kind in ('IF', 'RES', 'SAE', 'MIF', 'MPCF'):
+            if getattr(car, 'integration_factor', None) is not None and kind in ('IF', 'RES', 'SAE', 'MIF', 'MPCF', 'MIF2', 'MPCR'):
                 iF_vals.append(car.integration_factor)
         if any(getattr(city.cars[i], 'just_collided_front', False) for i in ctl):
             coll_steps += 1
