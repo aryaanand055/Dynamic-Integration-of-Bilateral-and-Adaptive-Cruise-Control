@@ -36,10 +36,14 @@ except ImportError:  # pragma: no cover
 # front-only weights chosen by scripts/tune_mpc.py on training-distribution scenarios (candidate "vel")
 DEFAULT_MPC = dict(N=30, q_e=0.5, q_v=4.0, r_u=0.5, r_d=4.0, rho=1e4, s_min_extra=1.0, alpha=0.4,
                    q_b=0.5, q_r=4.0, w_c=50.0,
-                   rear_constraint=False, rho_r=1e3, sr_min_extra=1.0)
+                   rear_constraint=False, rho_r=1e3, sr_min_extra=1.0,
+                   rear_gate_dv=0.5, rear_gate_ttc=4.0)
 # rear_constraint (A2): soft constraint gr_k >= min_gap + sr_min_extra - slack_r on the predicted rear gap
 # (rear car at constant speed), with a smaller penalty rho_r than the front constraint, so the front gap
 # keeps priority. Off for the front-only MPC baseline, whose QP is then unchanged.
+# Gate (A3): the rear constraint is active only while the rear car closes in (v_rear - v > rear_gate_dv)
+# with rear TTC < rear_gate_ttc. Without it, the constraint pushed cars forward in standstill queues
+# (rear gap = min gap) and caused front collisions.
 
 
 class MPCFollower:
@@ -140,7 +144,9 @@ class MPCFollower:
         u = np.concatenate([np.full(N, self.max_a), np.full(N, 1e9), np.full(N, 1e9)])
         if self.rc:
             fgr = self.Phi[:, 4, :] @ x0
-            lr = (self.sr_min - fgr) if has_rear else np.full(N, -1e9)
+            closing = v_rear - v
+            active = has_rear and closing > p['rear_gate_dv'] and rear_gap / closing < p['rear_gate_ttc']
+            lr = (self.sr_min - fgr) if active else np.full(N, -1e9)
             l = np.concatenate([l, lr, np.zeros(N)])
             u = np.concatenate([u, np.full(N, 1e9), np.full(N, 1e9)])
         self._set_P(iF, False)
