@@ -3,7 +3,8 @@
 # method whose 5 models exist (cached per job). Safe to run repeatedly.
 cd "$(dirname "$0")/.."
 RUNNER=${RUNNER:-scripts/run_ab2.sh}
-pgrep -f "$RUNNER" >/dev/null || (nohup $RUNNER >> /tmp/runner.log 2>&1 &)
+# relaunch only if no training process is alive (avoids two processes on one checkpoint)
+pgrep -f "$RUNNER" >/dev/null || pgrep -f "^python3 training/train_blend" >/dev/null || (nohup $RUNNER >> /tmp/runner.log 2>&1 &)
 declare -A KIND=([A]=MIF [B]=MRES [C]=ACL [A2]=MIF2 [B2]=MRES2 [A3]=MIF2)
 for m in A2 B2 A3; do
   n=$(ls results/blend_$m/models/blend_${m}_s*.zip 2>/dev/null | wc -l)
