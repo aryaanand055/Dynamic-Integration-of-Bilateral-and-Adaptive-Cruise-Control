@@ -1,0 +1,265 @@
+% Draft for IEEE T-ITS / T-IV. Build: cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+% Every number in this draft comes from paper/numbers.json (python paper/make_figures.py) or from the
+% result files named in the text. Red \TBD{} boxes mark open items; remove them all before submission.
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcommand{\TBD}[1]{\textcolor{red}{\textbf{[TBD: #1]}}}
+\newcommand{\beff}{\beta}
+
+\begin{document}
+
+\title{Bilateral Model Predictive Car-Following With Onboard Sensing: Energy Gains, Frequency-Dependent String Stability, and the Value of Learning the Weight}
+
+\author{%
+\TBD{author list and affiliations}%
+\thanks{This work extends the conference paper \cite{sae2026dynamic}. \TBD{state overlap and what is new, as T-ITS requires.}}%
+}
+
+\markboth{IEEE Transactions on Intelligent Transportation Systems, draft}{}
+
+\maketitle
+
+\begin{abstract}
+Bilateral control lets an automated vehicle react to the vehicle behind it as well as the one ahead, using only its own front and rear range sensors. It damps stop-and-go waves in theory but, used alone, leaves large gaps and lets a tailgater push vehicles into their leaders. We add the bilateral term to a constrained car-following model predictive controller as a weighted cost, keep a hard minimum-gap constraint on the front vehicle, and study the single design choice this introduces: the bilateral weight. Linearising the controller at its unconstrained solution gives a closed-form state feedback, from which we compute the speed-gain of finite platoons. The bilateral term attenuates short-period oscillations but amplifies long-period ones, and the amplification grows with platoon length. The analysis identifies matching the rear vehicle's speed as the main source of amplification. In closed-loop simulation over fifty-five scenarios not used for design, including twenty-five adversarial rear-traffic and cut-in cases and thirty held-out traffic cases, the weight traces a monotone frontier between energy and wave amplification. Removing the rear-speed term moves the frontier: on held-out traffic a fixed weight then cuts energy by 21 percent relative to front-only predictive control at a median amplification of 1.04, with no added collisions. A per-vehicle weight learned with deep reinforcement learning does not beat the fixed weight. A learned acceleration residual is better on adversarial cases but worse on held-out traffic, and one of its five seeds collides. \TBD{final sentence once the gated residual (B2) round is in.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+Adaptive cruise control, bilateral control, model predictive control, string stability, energy efficiency, reinforcement learning.
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+\IEEEPARstart{A}{daptive} cruise control (ACC) regulates the gap to the vehicle ahead and ignores the one behind. Platoons of such vehicles amplify speed disturbances unless the controller is carefully tuned \cite{swaroop1996string,ploeg2014lp,feng2019string}, and field experiments show that a small share of well-controlled vehicles can dissipate stop-and-go waves \cite{stern2018dissipation}. Bilateral control (BCC) takes a different route: each vehicle balances its front and rear gaps and matches the speed of both neighbours, which turns the platoon dynamics into a damped wave equation \cite{horn2018wave,wang2019multinode,wang2020chain,wang2020mixed}. BCC needs no vehicle-to-vehicle communication, only a rear range sensor.
+
+Pure BCC has practical failure modes that limit its use. A slow vehicle behind drags the whole string back, opening gaps that invite cut-ins, and an aggressive follower pushes vehicles into their leaders. Our earlier conference paper blended ACC and BCC through a hand-designed integration factor \cite{sae2026dynamic}. Recent work learns the bilateral law with deep reinforcement learning (DRL) \cite{liu2025bcmdrl}. In both lines, safety rests on the blend itself or on an added emergency-braking layer.
+
+This paper takes a simpler position. Constrained model predictive control (MPC) is an established ACC design \cite{li2011mpcacc,zheng2017dmpc} that enforces a minimum gap by construction. We add the BCC objective to the MPC cost with a weight $\beff$ and ask three questions. (i) What does $\beff$ do to string stability, analytically? (ii) What does it buy in energy and what does it cost in wave amplification and safety, on scenarios chosen to break bilateral control? (iii) Does adapting $\beff$ online with DRL, as \cite{liu2025bcmdrl} and our own earlier work suggest, add anything over a well-chosen constant?
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item A bilateral car-following MPC that uses only onboard front and rear sensing. The BCC objective enters as a weighted cost, and a hard front-gap constraint is kept, so the bilateral term can never push the vehicle through its minimum gap (Section~\ref{sec:mpc}).
+\item An exact linear analysis of that controller. The unconstrained MPC law is a static state feedback; we derive it from the QP data and compute the speed gain of finite platoons. Bilateral weighting trades attenuation of short-period oscillations for amplification of long-period ones, and the long-period gain grows with platoon length. The analysis isolates rear-speed matching as the main destabilising term and predicts closed-loop wave gains within 0.03 on a 7-s wave (Section~\ref{sec:ss}).
+\item A pre-registered benchmark: 25 adversarial scenarios that target BCC's weaknesses, 30 held-out scenarios, an 11-point sweep of $\beff$, and two DRL controllers trained with five seeds each and judged by criteria fixed before the runs. A constant $\beff$ on a gap-balance-only bilateral term, the variant the analysis points to, beats both learned controllers on held-out traffic. A learned per-vehicle weight does not beat the constant-weight frontier in either suite (Section~\ref{sec:results}).
+\end{enumerate}
+
+% =====================================================================
+\section{Related Work}
+\subsection{Bilateral control}
+Horn and Wang showed that BCC turns a string of vehicles into a damped wave equation and suppresses instabilities \cite{horn2018wave}, and extended the analysis to multiple neighbours \cite{wang2019multinode}, chain stability \cite{wang2020chain} and mixed traffic \cite{wang2020mixed}. Those results concern long strings, typically on a ring, under a linear law. In an open platoon driven by a leader, symmetric bidirectional coupling is known to degrade with string length \cite{seiler2004disturbance,barooah2009mistuning}, and the information-flow topology determines both stability margin and scalability \cite{zheng2016topologies}. Our analysis in Section~\ref{sec:ss} is consistent with these results and makes them concrete for a constrained MPC.
+
+\subsection{Learning-based car-following}
+DRL car-following controllers are usually trained to imitate or improve on human driving \cite{zhu2018humanlike,zhu2020safe,hart2024robust}, to reduce energy \cite{li2020ecoacc,li2021platoon,qu2020jointly,zhu2022safeeco,guo2021hybrid} or to damp oscillations in mixed or connected traffic \cite{li2024expert,jiang2022rl,shi2021cav,alvesneto2024robust,liu2023unified,zhou2024saferl,gao2019bus,desjardins2011cacc,wen2026pbrl,wen2026social}. Lin \emph{et al.} compared DRL and MPC for ACC and found MPC more reliable at matched performance \cite{lin2021drlmpc}. Closest to us, Liu \emph{et al.} train a TD3 agent \cite{fujimoto2018td3} that outputs acceleration with the bilateral state as input \cite{liu2025bcmdrl}; safety comes from a Krauss safe-speed layer, the baselines are linear BCC and a front-only DRL agent, and results are reported for a single run. Yi \emph{et al.} use DRL to tune the gains of a linear controller so that a string-stability guarantee is kept \cite{yi2026integrated}. That structure is the analogue of our learned-weight variant.
+
+\subsection{Gap}
+No prior work, to our knowledge, (a) places the bilateral objective inside a constrained MPC with onboard sensing only, (b) characterises analytically how the bilateral weight shapes string stability of that MPC, or (c) tests whether learning the weight beats a constant under pre-registered criteria and multiple seeds. \TBD{a targeted search for ``bidirectional'' or ``rear-aware'' MPC ACC before submission; a reviewer will ask.}
+
+% =====================================================================
+\section{Problem Setting}\label{sec:setting}
+\subsection{Platoon and vehicle model}
+A lead vehicle $0$ follows a prescribed speed profile and is followed by $n-1$ vehicles on a single lane. Vehicles $1,\dots,n-2$ run the controller under test and the trailing vehicle $n-1$, which has no rear neighbour, runs a linear ACC law. Some scenarios replace vehicles with intelligent-driver-model humans \cite{treiber2000idm}, scripted tailgaters or cut-in vehicles. With step $\Delta t = 0.1$~s, each vehicle $i$ evolves as
+\begin{align}
+a_{i,k+1} &= (1-\alpha)\,a_{i,k} + \alpha\, u_{i,k}, \label{eq:act}\\
+v_{i,k+1} &= v_{i,k} + a_{i,k+1}\Delta t,\\
+x_{i,k+1} &= x_{i,k} + v_{i,k}\Delta t + \tfrac12 a_{i,k+1}\Delta t^2,
+\end{align}
+where $u$ is the commanded acceleration and $\alpha=0.4$ models actuator lag. Commands are bounded to $[-5,3]$~m/s$^2$ and pass a jerk limit of 5~m/s$^3$ (25~m/s$^3$ in hard braking). The front gap is $s_i=x_{i-1}-x_i-\ell$ and the rear gap is $g_i=s_{i+1}$. All controllers share this actuator model; there is no supervisory or emergency-braking layer for any controller.
+
+\subsection{Sensing}
+Each vehicle measures its own speed and acceleration, the front gap and front-vehicle speed, and the rear gap and rear-vehicle speed. No communication is used. Rear measurements can be corrupted by Gaussian noise and dropouts (the sensor holds its last value), which affects only rear-aware controllers.
+
+\subsection{Energy model}
+Energy is the positive tractive work $\sum_k \max(0, F_k v_k)\Delta t$ with $F = m a + c_r m g + \tfrac12 \rho C_d A v^2$, with no regeneration. \TBD{this model is too simple for T-ITS; add a validated model (e.g. VT-Micro as in \cite{liu2025bcmdrl}, or an EV model with regeneration) and report both.}
+
+% =====================================================================
+\section{Bilateral Model Predictive Control}\label{sec:mpc}
+\subsection{Prediction model}
+For vehicle $i$ the controller uses the state
+\begin{equation}
+\xi = [\,e,\ \Delta v,\ a,\ v,\ g,\ \Delta v_r\,]^\top,
+\end{equation}
+with front spacing error $e = s - (d_0 + h v)$, $\Delta v = v_{i-1}-v$, rear gap $g$ and $\Delta v_r = v_{i+1}-v$. Front and rear vehicles are predicted at constant speed, and the actuator follows \eqref{eq:act}. With $d_0 = 6$~m and $h=0.8$~s, this gives a linear model $\xi_{k+1} = A\xi_k + B u_k$ over a horizon of $N=30$ steps (3~s).
+
+\subsection{Cost and constraints}
+The MPC solves
+\begin{align}
+\min_{u,\sigma}\ & \sum_{k=1}^{N} \Big( q_e e_k^2 + q_v \Delta v_k^2 + r_u u_{k-1}^2 + r_d (u_{k-1}-u_{k-2})^2 + \rho\sigma_k^2 \Big) \nonumber\\
+&+ \beff \sum_{k=1}^{N} \Big( q_b (s_k - g_k)^2 + q_r \Delta v_{r,k}^2 \Big) \label{eq:cost}\\
+\text{s.t.}\ & u_{\min} \le u_k \le u_{\max},\quad s_k \ge s_{\min} - \sigma_k,\quad \sigma_k \ge 0. \nonumber
+\end{align}
+The second sum is the MPC form of the BCC law: balance the front and rear gaps and match the rear vehicle's speed. With $\beff=0$ the problem is a standard front-only ACC-MPC. The front-only weights $(q_e,q_v,r_u,r_d)=(0.5,4,0.5,4)$ were selected from six candidates on training-distribution scenarios only (fewest collisions, then lowest energy); $q_b=0.5$ and $q_r=4$ mirror $q_e$ and $q_v$ and were not tuned. The front-gap constraint is soft with $\rho=10^4$ and $s_{\min}$ equal to the minimum gap plus 1~m. The QP is condensed to the inputs and solved with OSQP \cite{stellato2020osqp}. \TBD{report solve time per step.}
+
+Because the bilateral term only enters the cost, it can trade front-gap error for rear-gap balance but cannot violate the front constraint. This is the main structural difference from linear BCC and from DRL controllers that output acceleration directly \cite{liu2025bcmdrl}.
+
+\subsection{Learned variants}
+We compare two DRL extensions, both trained with TD3 \cite{fujimoto2018td3} on scenario generators disjoint from all evaluation scenarios, 800k steps, five seeds each:
+\begin{itemize}
+\item \emph{Learned weight (A3).} The policy sets $\beff_{i,k}\in[0,1]$ per vehicle and step. A soft rear-gap constraint is added and is active only while the rear vehicle closes in (closing speed $>0.5$~m/s and rear time-to-collision $<4$~s). Without this gate, the constraint pushed vehicles forward in standstill queues.
+\item \emph{Learned residual (B2).} The policy outputs a correction $\delta\in[-1.5,1.5]$~m/s$^2$ to the front-only MPC input, applied through a second QP that keeps the gap constraint, so the correction is safety-filtered by the same MPC. Its reward penalises energy, wave amplification and the size of the correction. \TBD{replace with the gated-rear B2 round when it lands; keep the five-seed reporting.}
+\end{itemize}
+
+% =====================================================================
+\section{Linear String-Stability Analysis}\label{sec:ss}
+\subsection{The unconstrained MPC is a linear feedback}
+When no constraint is active, the condensed problem \eqref{eq:cost} is $\min_u \tfrac12 u^\top H(\beff) u + q(\xi,u_{\text{prev}})^\top u$ with $H(\beff) = H_0 + \beff H_1 \succ 0$ and $q$ affine in $(\xi, u_{\text{prev}})$. Hence:
+\begin{proposition}
+Away from active constraints, the first MPC input is
+\begin{equation}
+u_k = K(\beff)\,\xi_k + K_u(\beff)\,u_{k-1} + c,
+\end{equation}
+with $[K\ K_u] = -[H(\beff)^{-1}]_{1,:}\,\partial q/\partial(\xi,u_{\text{prev}})$, computed exactly from the QP data.
+\end{proposition}
+Table~\ref{tab:gains} lists the resulting gains. Increasing $\beff$ raises the feedback on rear relative speed $\Delta v_r$ from 0 to 0.57 at $\beff=1$, adds a negative gain on the rear gap, and adds positive feedback on the ego speed through the gap-balance term. The last effect partly cancels the speed damping that the time-gap policy $e = s - d_0 - hv$ provides.
+
+\begin{table}[t]
+\centering
+\caption{Linear MPC feedback gains (from \texttt{analysis/mpc\_string\_stability.py})}
+\label{tab:gains}
+\begin{tabular}{lrrrrrrr}
+\toprule
+$\beff$ & $e$ & $\Delta v$ & $a$ & $v$ & $g$ & $\Delta v_r$ & $u_{\text{prev}}$\\
+\midrule
+0    & 0.205 & 0.774 & $-0.211$ & 0 & 0 & 0 & 0.557\\
+0.1  & 0.218 & 0.752 & $-0.223$ & 0.023 & $-0.029$ & 0.096 & 0.551\\
+0.25 & 0.236 & 0.732 & $-0.239$ & 0.053 & $-0.066$ & 0.212 & 0.543\\
+0.5  & 0.263 & 0.719 & $-0.262$ & 0.093 & $-0.116$ & 0.360 & 0.532\\
+1    & 0.309 & 0.724 & $-0.298$ & 0.152 & $-0.190$ & 0.565 & 0.515\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Platoon gain}
+Substituting the feedback into \eqref{eq:act} for every follower, with the trailing vehicle on its ACC law, gives a linear discrete-time system driven by the lead acceleration. Because the coupling is bidirectional, there is no single predecessor transfer function. We therefore use the whole-platoon $\mathcal{L}_2$ gain \cite{ploeg2014lp}
+\begin{equation}
+\gamma(\beff,n) = \max_{1\le i\le n-1}\ \sup_{\omega\in(0,\pi/\Delta t)} \left|\frac{V_i(e^{j\omega\Delta t})}{V_0(e^{j\omega\Delta t})}\right|,
+\end{equation}
+where $\gamma\le 1$ means that no follower's speed oscillation exceeds the leader's at any frequency.
+
+Fig.~\ref{fig:ss} (left) shows $\gamma$ for $n\in\{5,10,15,30\}$. Front-only MPC is string stable ($\gamma = 1.000$ for $n\ge 10$; the small excess at $n=5$ comes from the trailing ACC vehicle). Any $\beff>0$ raises $\gamma$, and the rise steepens with $n$: at $\beff=0.25$, $\gamma = 1.10, 1.21, 1.35, 1.85$ for $n=5,10,15,30$.
+
+Fig.~\ref{fig:ss} (right) shows where the gain comes from. For $n=15$, the bilateral term \emph{attenuates} oscillations with periods below about 17~s ($|V/V_0| = 0.82$ at 7~s for $\beff=0.25$, against 0.96 for $\beff=0$) and \emph{amplifies} periods of roughly 20 to 60~s (peak 1.35 at $\beff=0.25$, 2.06 at $\beff=1$). Bilateral weighting therefore shifts amplification from short to long periods rather than removing it. This matches the known scalability limits of symmetric bidirectional control in open platoons \cite{seiler2004disturbance,barooah2009mistuning} and qualifies the wave-damping property of BCC on rings \cite{horn2018wave}.
+
+\begin{remark}[Which term causes it]
+Setting $q_r=0$ (gap balance only) lowers $\gamma(1,15)$ from 2.06 to 1.31. Setting $q_b=0$ (rear-speed matching only) raises it to 5.28. Matching the rear vehicle's speed is the main destabiliser. With $q_r = 0$ the gain still exceeds 1 (1.31 at $\beff=1$, $n=15$) but stays bounded as $\beff$ grows (1.35 at $\beff=2$, 1.33 at $\beff=4$), and its long-period peak falls as $\beff$ increases (1.31, 1.25 and 1.06 at 32~s for $\beff = 1, 2, 4$). Section~\ref{sec:results} tests this variant in closed loop.
+\end{remark}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/string_stability.pdf}
+\caption{Linear analysis of the bilateral MPC. Left: platoon gain $\gamma(\beff,n)$. Right: frequency response for 15 vehicles, with closed-loop simulation of the 7-s (H03) and 32-s (H04) wave scenarios ($\times$). The analysis predicts the simulated 7-s attenuation closely and overpredicts the 32-s amplification, where the 6~m/s wave amplitude drives the controller into its input and jerk limits.}
+\label{fig:ss}
+\end{figure*}
+
+\subsection{A design rule}
+Since $\gamma$ is monotone in $\beff$ on the grid we computed, a platoon designer who accepts amplification up to $1+\varepsilon$ for platoons up to length $n$ can read the largest admissible weight $\beff^\star(n,\varepsilon)$ off Fig.~\ref{fig:ss}. For $n=15$, $\varepsilon = 0.05$ gives $\beff^\star\approx 0.05$ and $\varepsilon=0.10$ gives $\beff^\star\approx 0.1$. \TBD{replace grid reading with bisection and give a table; check monotonicity formally or state it as numerical.}
+
+% =====================================================================
+\section{Evaluation Protocol}\label{sec:eval}
+\subsection{Scenarios}
+\emph{Stress suite} (25 scenarios, 5 per family, seeds disjoint from training): \emph{rear slowdown} and \emph{rear stop} (the trailing vehicle slows or stops, dragging BCC vehicles back), \emph{tailgater} (an aggressive vehicle closes in from behind), \emph{rear sensor} (noise and dropouts on the rear measurement) and \emph{cut-in} (a vehicle is inserted ahead of a platoon vehicle). A sixth family, \emph{internal stop}, makes every controller collide and is excluded as uninformative. \TBD{say this in the paper body with numbers, or remove the family from the code; reviewers will ask.}
+
+\emph{Held-out suite} (30 scenarios): ten that each move one axis outside the training range (30- and 5-vehicle platoons, 7-s and 32-s waves, 30~m/s cruise, crawling jam, repeated hard stops, larger minimum gap and reaction time, sluggish human drivers, 0.4~s sensor delay with 0.6~m noise) and twenty random lead profiles from an Ornstein--Uhlenbeck process with sparse hard brakes, with 10, 20 or 25 vehicles.
+
+\subsection{Metrics}
+Collision scenarios (any step with negative front or rear gap); energy per controlled vehicle, as a geometric mean over scenarios of the ratio to BCC; mean speed (same ratio); \emph{speed amplification}, the largest follower speed standard deviation divided by the leader's, median over scenarios; mean absolute jerk; and cut-in exposure, the share of time the front gap exceeds the desired gap by more than 20~m. \TBD{add time-exposed TTC (TET/TIT) and the cumulative damping ratio of \cite{liu2025bcmdrl} so results are directly comparable.}
+
+\subsection{Baselines}
+ACC (linear, $k_d=0.9$, $k_v=0.5$, $h=0.8$~s), BCC (same gains, full bilateral), the hand-designed ACC/BCC blend of \cite{sae2026dynamic} (\emph{SAE rule}), front-only MPC ($\beff=0$), and fixed-weight bilateral MPC for $\beff \in \{0.05,0.1,0.15,0.25,0.35,0.5,0.75,1,1.5,2\}$. \TBD{reproduce \cite{liu2025bcmdrl} (TD3 acceleration with Krauss layer) as a baseline; without it the comparison to the closest prior work is only verbal.}
+
+\subsection{Pre-registered criteria for the learned controllers}
+Fixed before training: a learned controller counts as an improvement only if (1) every seed has no more collision scenarios than front-only MPC in each suite and (2) it beats front-only MPC on energy or amplification in both suites without being worse on the other.
+
+% =====================================================================
+\section{Results}\label{sec:results}
+\subsection{The bilateral weight traces a monotone frontier}
+Table~\ref{tab:main} and Fig.~\ref{fig:frontier} give the results. Raising $\beff$ lowers energy and raises speed amplification in both suites, with no added collisions at any weight on the stress suite. Relative to front-only MPC:
+\begin{itemize}
+\item $\beff=0.1$ saves 1.9\% energy on the stress suite and 7.2\% on held-out traffic, and amplification rises from 0.995 to 1.046 and from 0.990 to 1.009.
+\item $\beff=0.25$ saves 3.7\% and 11.4\%, with amplification 1.094 and 1.103.
+\item Beyond $\beff\approx 0.75$, stress-suite energy stops falling (0.685 at 0.75, 0.720 at 2) while amplification keeps rising to 1.84.
+\end{itemize}
+In the stress families the bilateral term helps most where BCC is supposed to: in \emph{rear stop}, energy relative to BCC falls from 1.053 (MPC) to 0.954 at $\beff=0.25$, and in \emph{cut-in} from 0.881 to 0.828.
+
+\begin{table*}[t]
+\centering
+\caption{Closed-loop results. Energy and speed are geometric-mean ratios to BCC. Amp.: median speed-std amplification. Coll.: scenarios with a collision (for learned controllers: per seed). Learned rows: mean $\pm$ std over 5 seeds.}
+\label{tab:main}
+\begin{tabular}{l rrrr r rrrr}
+\toprule
+& \multicolumn{4}{c}{Stress suite (25)} && \multicolumn{4}{c}{Held-out suite (30)}\\
+\cmidrule{2-5}\cmidrule{7-10}
+Controller & Coll. & Energy & Amp. & Jerk && Coll. & Energy & Amp. & Jerk\\
+\midrule
+ACC & 1 & 0.854 & 1.12 & 0.20 && 17 & 1.964 & 1.58 & 0.84\\
+BCC & 5 & 1.000 & 1.77 & 1.18 && 1 & 1.000 & 1.03 & 0.45\\
+SAE rule \cite{sae2026dynamic} & 0 & 0.855 & 1.26 & 0.72 && 2 & 1.323 & 1.24 & 0.56\\
+MPC ($\beff=0$) & 0 & 0.735 & 0.995 & 0.13 && 1 & 1.191 & 0.990 & 0.61\\
+\midrule
+MPC, $\beff=0.05$ & 0 & 0.727 & 0.999 & 0.15 && 1 & 1.137 & 0.995 & 0.54\\
+MPC, $\beff=0.1$  & 0 & 0.721 & 1.046 & 0.18 && 0 & 1.105 & 1.009 & 0.50\\
+MPC, $\beff=0.25$ & 0 & 0.708 & 1.094 & 0.29 && 0 & 1.055 & 1.103 & 0.43\\
+MPC, $\beff=0.5$  & 0 & 0.692 & 1.168 & 0.44 && 1 & 1.015 & 1.141 & 0.40\\
+MPC, $\beff=1$    & 0 & 0.687 & 1.468 & 0.66 && 1 & 0.939 & 1.200 & 0.39\\
+MPC, $\beff=2$    & 0 & 0.720 & 1.840 & 0.91 && 1 & 0.850 & 1.253 & 0.37\\
+\midrule
+\multicolumn{10}{l}{\emph{Gap balance only} ($q_r=0$)}\\
+MPC, $\beff=0.25$ & 0 & 0.715 & 1.047 & 0.25 && 1 & 1.100 & 1.002 & 0.50\\
+MPC, $\beff=1$    & 0 & 0.692 & 1.296 & 0.56 && 0 & 0.999 & 1.050 & 0.43\\
+MPC, $\beff=2$    & 0 & 0.711 & 1.598 & 0.81 && 0 & 0.941 & 1.044 & 0.41\\
+MPC, $\beff=4$    & 2 & 0.771 & 1.630 & 1.05 && 0 & 0.892 & 1.015 & 0.41\\
+\midrule
+Learned $\beff$ (A3) & 0,0,0,0,0 & 0.722$\pm$.011 & 1.12$\pm$.02 & 0.41 && 1,1,1,1,0 & 0.994$\pm$.025 & 1.08$\pm$.05 & 0.44\\
+Learned residual (B2) & 5,0,0,0,0 & 0.703$\pm$.009 & 1.02$\pm$.05 & 0.23 && 1,0,0,0,0 & 0.983$\pm$.089 & 1.02$\pm$.08 & 0.51\\
+Gated residual (B2g) & \multicolumn{4}{c}{\TBD{pending}} && \multicolumn{4}{c}{\TBD{pending}}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/frontier.pdf}
+\caption{Energy against wave amplification. Blue: front-only MPC ($\beff=0$) and the fixed-weight sweep with the full bilateral term. Green, dashed: gap balance only ($q_r=0$). Orange and green: learned controllers, mean and std over five seeds. Lower-left is better.}
+\label{fig:frontier}
+\end{figure*}
+
+\subsection{Removing rear-speed matching}
+Guided by the remark in Section~\ref{sec:ss}, we reran the sweep with $q_r=0$ (Table~\ref{tab:main}, dashed curve in Fig.~\ref{fig:frontier}). On held-out traffic the frontier changes shape. Energy keeps falling with $\beff$ while median amplification stays between 1.00 and 1.05: $\beff=2$ uses 21\% less energy than front-only MPC (0.941 against 1.191) at amplification 1.044, and $\beff=4$ uses 25\% less at 1.015. With $q_r=4$, a similar saving ($\beff=1$, 0.939) costs amplification 1.200. On the stress suite the two variants trace almost the same curve, and $\beff=4$ produces two collision scenarios, so the usable range is about $\beff\le 2$. An intermediate $q_r=1$ falls between the two ($\beff=2$: 0.916 at 1.070 held-out). The 30-vehicle platoon (H01) is not amplified with $q_r=0$ (0.98 at $\beff=2$). The random 20-vehicle cases still are (median 1.35 at $\beff=2$), as the linear gain $\gamma>1$ predicts. Gap balancing therefore does not remove the long-platoon problem; it makes the problem smaller for a given energy saving.
+
+\subsection{Safety}
+No fixed-weight MPC collides on the stress suite, where BCC has five collision scenarios (tailgater family, gaps down to $-9$~m) and 19\% cut-in exposure. On held-out traffic the only collisions of any MPC variant are in H10 (0.4~s sensor delay and 0.6~m noise). Whether a given weight collides there varies non-monotonically with $\beff$ (Table~\ref{tab:main}), which points to sensitivity to the noise realisation rather than to the weight. \TBD{rerun H10 with 20 noise seeds and report a rate.} The front constraint holds by design. Cut-in exposure rises with $\beff$ (0\% at $\beff=0$, 3.5\% at 0.25, 8.2\% at 1 on the stress suite), because the bilateral term leaves more front gap when the rear vehicle lags.
+
+\subsection{Analysis against simulation}
+The linear prediction holds in closed loop. On the 7-s wave (H03, 15 vehicles), simulated amplification is 0.97, 0.82 and 0.68 for $\beff = 0, 0.25, 1$, against 0.96, 0.82 and 0.66 predicted. On the 32-s wave (H04) the analysis predicts amplification at every $\beff>0$, and simulation confirms it (1.00, 1.20, 1.57), at a smaller size because of input saturation. Platoon length behaves as predicted: in the random held-out scenarios at $\beff=0.25$, median amplification is 1.02 with 10 vehicles and 1.30 with 20 (1.17 with 25), against 0.97, 1.06 and 0.99 for front-only MPC. \TBD{the 25-vehicle point is below the 20-vehicle one; check whether the OU seeds differ in spectral content before claiming a trend.}
+
+\subsection{Does learning the weight help?}
+\emph{Learned weight (A3).} On the stress suite A3 (energy 0.722, amplification 1.12) is dominated by the fixed weight $\beff=0.15$ (0.716, 1.06). On held-out traffic it sits slightly below the fixed-weight curve (0.994 at 1.08, where interpolating the fixed weights gives about 1.06). Its gain over the best constant at matched amplification is therefore within a few percent and not consistent across suites. Against the gap-balance-only weight it is dominated in both suites, for example by $q_r=0$, $\beff=1$ on held-out traffic (0.999 at 1.050). Learning $\beff$ online does not pay for its complexity here.
+
+\emph{Learned residual (B2).} B2 is the only controller that lies clearly below the fixed-weight frontier in both suites. On the stress suite it reaches 0.703 energy at 1.02 amplification, where the fixed weight needs $\beff\approx 0.35$ and 1.14. On held-out traffic it reaches 0.983 at 1.02, where the fixed weight needs $\beff\approx 0.75$ and 1.17. It fails pre-registered criterion (1) because one seed of five touches the scripted tailgater in all five tailgater scenarios (single 0.1~s rear contacts at front gaps of 13--18~m). Its held-out energy also varies more across seeds (std 0.089). On held-out traffic the gap-balance-only fixed weight beats it: $\beff=2$ reaches 0.941 at 1.044 and $\beff=4$ reaches 0.892 at 1.015, against B2's 0.983 at 1.02. B2's advantage is confined to the stress suite.
+\TBD{B2 with a gated rear rule: if all five seeds pass criterion (1), this paragraph becomes the headline and the paper's framing should move from ``a fixed weight is enough'' to ``a learned residual inside a bilateral-aware safety QP''. If it fails, keep the current framing and report B2g here as a negative result.}
+
+% =====================================================================
+\section{Discussion and Limitations}
+\textbf{What the bilateral weight buys.} With the original cost ($q_r=4$), the energy saving is modest at weights that keep amplification near 1: 2--7\% at $\beff=0.1$. Without rear-speed matching, held-out traffic sees 16--21\% at $\beff\in[1,2]$ with median amplification near 1.05. On the stress suite the saving is 3--6\% at amplification 1.3--1.6. Long-period amplification still grows with platoon length in both variants. A deployment would pick $\beff$ from the design rule for the longest platoon it expects. \TBD{verify the claim that savings come from smoother acceleration, not from lower speed: stress-suite speed falls by 0.8\% at $\beff=0.25$ while energy falls by 3.7\%; add a speed-matched comparison.}
+
+\textbf{Front-only MPC versus BCC on ordinary traffic.} On held-out traffic, BCC uses 16\% less energy than front-only MPC at similar amplification, and with $q_r=4$ every fixed weight below 0.75 uses more energy than BCC; with $q_r=0$, $\beff\ge 1$ matches or beats BCC. BCC is not deployable as is (five collision scenarios and 19\% cut-in exposure in the stress suite), but the MPC baseline is not energy-optimal either: its front-only weights were selected for safety first. \TBD{retune the front-only MPC for energy on the training scenarios and rerun; otherwise a reviewer can argue that the bilateral gain only recovers a poorly tuned baseline.}
+
+\textbf{Limitations.} (i) All results come from our own simulator, which is single-lane with a simple energy model. \TBD{replay NGSIM I-80 lead profiles as \cite{liu2025bcmdrl} does, and ideally run in SUMO.} (ii) The trailing vehicle always runs ACC, so the platoon is not homogeneous; this affects the $n=5$ gains. (iii) The linear analysis ignores constraints, jerk limits and standstill. (iv) Communication-based CACC is out of scope by design. Against a CACC baseline the comparison would be unfavourable, and the paper should say so explicitly.
+
+% =====================================================================
+\section{Conclusion}
+Adding the bilateral objective to a constrained car-following MPC is a simple, communication-free way to trade wave amplification for energy without giving up the front-gap guarantee. The trade is governed by one weight, it is predictable from an exact linearisation, and the amplification it causes grows with platoon length. Rear-speed matching causes most of the amplification. Without it, a constant weight saves about a fifth of the energy of front-only MPC on held-out traffic at median amplification near 1.04. A per-vehicle weight learned by DRL does not beat that constant. A learned acceleration residual filtered by the same MPC is better on adversarial cases, but worse on held-out traffic and not yet safe in every seed. \TBD{final sentence after B2g.}
+
+\section*{Reproducibility}
+Code, scenario generators, result files and figure scripts: \TBD{repository URL and release tag}. Figures: \texttt{python paper/make\_figures.py}. Sweep: \texttt{python -m evaluation.blend\_eval --suite both --ctrls BCC MPC MPCF:0.05 \dots\ MPCF:2}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

@@ -69,8 +69,12 @@ def _city_for(ctrl):
         city = BlendCity('MPC_FIXED', fixed_if=float(ctrl.split(':', 1)[1]))
         city.mpc_params = {'rear_constraint': True}
         return city, None, kind
-    if kind == 'MPCF':                       # MPC with fixed bilateral weight, e.g. MPCF:0.5
-        return BlendCity('MPC_FIXED', fixed_if=float(ctrl.split(':', 1)[1])), None, kind
+    if kind == 'MPCF':                       # MPC with fixed bilateral weight, e.g. MPCF:0.5 or MPCF:0.5:q_r=0
+        parts = ctrl.split(':')
+        city = BlendCity('MPC_FIXED', fixed_if=float(parts[1]))
+        if len(parts) > 2:                   # bilateral-term weight overrides (q_b, q_r, ...)
+            city.mpc_params = {k: float(v) for k, v in (kv.split('=') for kv in parts[2].split(','))}
+        return city, None, kind
     if kind == 'FIXED':
         return BlendCity('FIXED', fixed_if=float(ctrl.split(':', 1)[1])), None, kind
     if kind == 'IF':
