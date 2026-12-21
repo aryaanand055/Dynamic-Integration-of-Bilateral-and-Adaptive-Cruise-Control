@@ -59,10 +59,10 @@ def _city_for(ctrl):
             city.mpc_params = {k: float(v) if k != 'N' else int(v)
                                for k, v in (kv.split('=') for kv in ctrl.split(':', 1)[1].split(','))}
         return city, None, kind
-    if kind in ('MIF', 'MRES', 'ACL', 'MIF2', 'MRES2'):     # learned A / B / C / A2 / B2
-        ctrl_name = {'MIF': 'MPC_IF', 'MRES': 'MPC_RES', 'ACL': 'ACCEL', 'MIF2': 'MPC_IF', 'MRES2': 'MPC_RES'}[kind]
+    if kind in ('MIF', 'MRES', 'ACL', 'MIF2', 'MRES2', 'MRES3'):     # learned A / B / C / A2 / B2 / B3
+        ctrl_name = {'MIF': 'MPC_IF', 'MRES': 'MPC_RES', 'ACL': 'ACCEL', 'MIF2': 'MPC_IF', 'MRES2': 'MPC_RES', 'MRES3': 'MPC_RES'}[kind]
         city = BlendCity(ctrl_name)
-        if kind == 'MIF2':
+        if kind in ('MIF2', 'MRES3'):
             city.mpc_params = {'rear_constraint': True}
         return city, ctrl.split(':', 1)[1], kind
     if kind == 'MPCR':                       # fixed bilateral weight + rear constraint (A2's baseline)
@@ -195,10 +195,11 @@ class Events:
 
 
 def _obs(city, kind, params, policy):
-    if kind in ('MIF', 'MRES', 'ACL', 'MIF2', 'MRES2'):
+    if kind in ('MIF', 'MRES', 'ACL', 'MIF2', 'MRES2', 'MRES3'):
         from env.blend_env import BlendTrafficEnv
         return BlendTrafficEnv.city_obs(city, params['v_des'], {'MIF': 'mpc_if', 'MRES': 'mpc_res', 'ACL': 'accel',
-                                                                'MIF2': 'mpc_if2', 'MRES2': 'mpc_res2'}[kind])
+                                                                'MIF2': 'mpc_if2', 'MRES2': 'mpc_res2',
+                                                                'MRES3': 'mpc_res3'}[kind])
     if kind in ('IF', 'RES'):
         from env.blend_env import BlendTrafficEnv
         mode = 'learned'

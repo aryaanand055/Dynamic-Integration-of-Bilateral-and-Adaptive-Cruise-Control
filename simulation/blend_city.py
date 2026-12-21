@@ -161,6 +161,7 @@ class BlendCity(City):
             elif self.controller == 'MPC_RES':
                 back_gap, vb = self.rear_measurement(car, back, car_states)   # keeps sensor state identical
                 acc = self._mpc.command(front_gap, car_vel, fvel, last_acc, prev_cmd,
+                                        rear_gap=back_gap, v_rear=vb, iF=0.0,
                                         delta=RES_ACC_SCALE * float(getattr(car, 'rl_action', 0.0)))
                 car._mpc_nominal = self._mpc.last_nominal
             else:
