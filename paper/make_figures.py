@@ -4,7 +4,7 @@ Figures and table numbers for the fixed-weight bilateral MPC paper (paper/main.t
 Inputs (all in the repo):
   evaluation/blend_results/results_mpcf_sweep.json   fixed-weight sweep (BCC, MPC, MPCF:0.05 ... MPCF:2)
   evaluation/blend_results/results_mpc_fixed.json    ACC, SAE rule (same scenarios)
-  evaluation/blend_results/results_{A3,B2}.json       learned controllers, 5 seeds each
+  evaluation/blend_results/results_{A3,B2,B3}.json       learned controllers, 5 seeds each
   evaluation/blend_results/results_mpcf_qr.json      bilateral term without rear-speed matching (q_r = 0, 1)
   analysis/mpc_string_stability.py                    linear platoon analysis
 
@@ -66,7 +66,7 @@ def main():
     sw, dsw = summ(R / 'results_mpcf_sweep.json')
     base, _ = summ(R / 'results_mpc_fixed.json', ['BCC', 'ACC', 'SAE', 'MPC'])
     numbers = {'sweep': sw, 'baselines': base}
-    lrn = {t: learned(R / f'results_{t}.json') for t in ('A3', 'B2')}
+    lrn = {t: learned(R / f'results_{t}.json') for t in ('A3', 'B2', 'B3')}
     numbers['learned'] = lrn
     qr = summ(R / 'results_mpcf_qr.json')[0] if (R / 'results_mpcf_qr.json').exists() else None
     numbers['qr'] = qr
@@ -90,7 +90,7 @@ def main():
                 c = f'MPCF:{b:g}:q_r=0'
                 ax.annotate(rf'$\beta$={b:g}', (qr[k][c]['median_speed_amp'], qr[k][c]['energy_vs_BCC']),
                             textcoords='offset points', xytext=((-8, -12) if k == 'stress' else (6, -3)), fontsize=6.5, color='#0b7a62')
-        for t, col, mk, lab in (('A3', C2, 's', r'learned $\beta$ (A3)'), ('B2', C4, 'D', 'learned residual (B2)')):
+        for t, col, mk, lab in (('A3', C2, 's', r'learned $\beta$ (A3)'), ('B2', C4, 'D', 'learned residual (B2)'), ('B3', '#d28e05', 'P', 'gated residual (B3)')):
             e, a = lrn[t][k]['energy_vs_BCC'], lrn[t][k]['median_speed_amp']
             ax.errorbar(a[0], e[0], xerr=a[1], yerr=e[1], color=col, marker=mk, ms=5, lw=1, capsize=2,
                         label=lab + ', 5 seeds', zorder=4)
